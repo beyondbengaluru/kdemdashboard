@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KDEM Ops Center</title>
+<title>KDEM Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -281,9 +281,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .role-editor{background:rgba(59,130,246,0.12);color:var(--accent2)}
 .role-viewer{background:var(--bg4);color:var(--text2)}
 .topbar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
-.editable-label{cursor:text;border-bottom:1px dashed transparent;transition:border-color var(--transition)}
-.can-edit .editable-label:hover{border-bottom-color:var(--border2)}
-.editable-label[contenteditable=true]{border-bottom-color:var(--accent);outline:none;background:rgba(59,130,246,0.04)}
+.editable-label{cursor:inherit}
+/* renaming is subtle and reserved for the super-admin only */
+.can-rename .editable-label{cursor:text}
+.can-rename .editable-label:hover{background:rgba(0,0,0,0.025);border-radius:4px}
+.editable-label[contenteditable=true]{outline:none;background:rgba(0,0,0,0.03);border-radius:4px}
 .edit-only{display:none}
 .can-edit .edit-only{display:inline-flex}
 .row-actions{display:flex;gap:4px;white-space:nowrap}
@@ -339,8 +341,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <div id="login-screen">
   <div class="login-card">
     <div class="login-logo-k">KDEM · Internal Ops</div>
-    <div class="login-title">KDEM Ops Center</div>
-    <div class="login-sub">Karnataka Digital Economy Mission — Vertical Tracker</div>
+    <div class="login-title">KDEM Dashboard</div>
+    <div class="login-sub">Karnataka Digital Economy Mission</div>
     <div class="login-err" id="login-err"></div>
     <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="login-email" type="email" placeholder="name@kdem.in" autocomplete="username"></div>
     <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
@@ -355,12 +357,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <aside id="sidebar">
   <div class="sidebar-logo">
     <div class="logo-kdem">KDEM · Internal</div>
-    <div class="logo-name">Ops Center</div>
+    <div class="logo-name">Dashboard</div>
     <div class="logo-sub">Vertical Tracker</div>
   </div>
 
-  <div class="nav-section-label">Mission Control</div>
-  <div class="nav-item active" data-section="kdem"><span class="nav-icon">⬡</span> KDEM Main Dashboard</div>
+  <div class="nav-section-label">Overview</div>
+  <div class="nav-item active" data-section="kdem"><span class="nav-icon">⬡</span> KDEM Overview</div>
 
   <div class="nav-section-label">Verticals</div>
 
@@ -368,6 +370,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   <div class="nav-group" data-vertical="itgcc">
     <div class="nav-group-toggle" onclick="toggleNavGroup(this)"><span class="nav-icon">▤</span> IT / ITeS / GCC <span class="chev">▶</span></div>
     <div class="nav-sub">
+      <div class="nav-item" data-section="itgcc-overview"><span class="nav-icon">◹</span> Overview</div>
       <div class="nav-item" data-section="itgcc-gccs"><span class="nav-icon">·</span> GCCs</div>
       <div class="nav-item" data-section="itgcc-itbpm"><span class="nav-icon">·</span> IT / BPM</div>
       <div class="nav-item" data-section="itgcc-gia"><span class="nav-icon">·</span> GIA</div>
@@ -381,7 +384,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   <div class="nav-group" data-vertical="esdm">
     <div class="nav-group-toggle" onclick="toggleNavGroup(this)"><span class="nav-icon">◈</span> ESDM <span class="chev">▶</span></div>
     <div class="nav-sub">
-      <div class="nav-item" data-section="esdm-overview"><span class="nav-icon">·</span> ESDM Overview</div>
+      <div class="nav-item" data-section="esdm-overview"><span class="nav-icon">◹</span> Overview</div>
       <div class="nav-item" data-section="esdm-policy"><span class="nav-icon">·</span> Policy Enablement</div>
     </div>
   </div>
@@ -390,6 +393,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   <div class="nav-group" data-vertical="startups">
     <div class="nav-group-toggle" onclick="toggleNavGroup(this)"><span class="nav-icon">✦</span> Startups &amp; Innovation <span class="chev">▶</span></div>
     <div class="nav-sub">
+      <div class="nav-item" data-section="su-overview"><span class="nav-icon">◹</span> Overview</div>
       <div class="nav-item" data-section="su-registrations"><span class="nav-icon">·</span> Startup KA Registrations</div>
       <div class="nav-item" data-section="su-policy"><span class="nav-icon">·</span> Policy Enablement</div>
       <div class="nav-item" data-section="su-kan"><span class="nav-icon">·</span> KAN (Cohorts)</div>
@@ -409,6 +413,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       <div class="nav-item" data-section="clusteroverview"><span class="nav-icon">·</span> Cluster Overview</div>
       <div class="nav-item" data-section="clusters"><span class="nav-icon">·</span> Cluster Ops</div>
       <div class="nav-item" data-section="clusterevents"><span class="nav-icon">·</span> Cluster Events</div>
+      <div class="nav-item" data-section="bb-seedfund"><span class="nav-icon">·</span> Cluster Seed Fund</div>
       <div class="nav-item" data-section="policy"><span class="nav-icon">·</span> Policy Enablement</div>
       <div class="nav-item" data-section="communications"><span class="nav-icon">·</span> Communications <span class="nav-badge" id="comm-badge">3</span></div>
       <div class="nav-item" data-section="nri"><span class="nav-icon">·</span> NRI Forums</div>
@@ -421,6 +426,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   <div class="nav-group" data-vertical="talent">
     <div class="nav-group-toggle" onclick="toggleNavGroup(this)"><span class="nav-icon">◎</span> Talent Accelerator <span class="chev">▶</span></div>
     <div class="nav-sub">
+      <div class="nav-item" data-section="talent-overview"><span class="nav-icon">◹</span> Overview</div>
       <div class="nav-item" data-section="ta-nipuna"><span class="nav-icon">·</span> Nipuna</div>
       <div class="nav-item" data-section="ta-super100"><span class="nav-icon">·</span> Super 100 / IAAP</div>
     </div>
@@ -443,7 +449,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 
 <div id="main">
   <div id="topbar">
-    <div class="topbar-title" id="topbar-title">KDEM Main Dashboard</div>
+    <div class="topbar-title" id="topbar-title">KDEM Overview</div>
     <div class="topbar-right">
       <span class="role-pill" id="topbar-role">—</span>
     </div>
@@ -459,6 +465,36 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <div class="panel-header"><div class="panel-title">◎ Recent Activity — All Verticals</div></div>
         <div class="panel-body"><div class="timeline" id="kdem-timeline"></div></div>
       </div>
+    </div>
+
+    <!-- ══════════ PER-VERTICAL OVERVIEWS (BB-style panel) ══════════ -->
+    <div class="section" id="section-itgcc-overview">
+      <div class="overview-stats" id="vov-itgcc-stats"></div>
+      <div class="grid-2">
+        <div class="panel"><div class="panel-header"><div class="panel-title">📅 Upcoming Events</div><button class="btn btn-sm edit-only" onclick="openEventModal()">+ Event</button></div><div class="panel-body panel-body-flush" id="vov-itgcc-events" style="padding:0"></div></div>
+        <div class="panel"><div class="panel-header"><div class="panel-title">◎ Recent Activity</div><button class="btn btn-sm edit-only" onclick="openActivityModal()">+ Log</button></div><div class="panel-body"><div class="timeline" id="vov-itgcc-timeline"></div></div></div>
+      </div>
+    </div>
+    <div class="section" id="section-talent-overview">
+      <div class="overview-stats" id="vov-talent-stats"></div>
+      <div class="grid-2">
+        <div class="panel"><div class="panel-header"><div class="panel-title">📅 Upcoming Events</div><button class="btn btn-sm edit-only" onclick="openEventModal()">+ Event</button></div><div class="panel-body panel-body-flush" id="vov-talent-events" style="padding:0"></div></div>
+        <div class="panel"><div class="panel-header"><div class="panel-title">◎ Recent Activity</div><button class="btn btn-sm edit-only" onclick="openActivityModal()">+ Log</button></div><div class="panel-body"><div class="timeline" id="vov-talent-timeline"></div></div></div>
+      </div>
+    </div>
+    <div class="section" id="section-su-overview">
+      <div class="overview-stats" id="vov-startups-stats"></div>
+      <div class="grid-2">
+        <div class="panel"><div class="panel-header"><div class="panel-title">📅 Upcoming Events</div><button class="btn btn-sm edit-only" onclick="openEventModal()">+ Event</button></div><div class="panel-body panel-body-flush" id="vov-startups-events" style="padding:0"></div></div>
+        <div class="panel"><div class="panel-header"><div class="panel-title">◎ Recent Activity</div><button class="btn btn-sm edit-only" onclick="openActivityModal()">+ Log</button></div><div class="panel-body"><div class="timeline" id="vov-startups-timeline"></div></div></div>
+      </div>
+    </div>
+
+    <!-- BB Cluster Seed Fund (cross-vertical mirror of S&I seed fund) -->
+    <div class="section" id="section-bb-seedfund">
+      <div class="section-head"><div><div class="sh-title">Cluster Seed Fund</div><div class="sh-sub">Shared with Startups &amp; Innovation — editable here by BB VP &amp; Associate</div></div></div>
+      <div class="overview-stats" id="bb-seed-stats"></div>
+      <div id="tbl-bb-seedfund"></div>
     </div>
 
     <!-- ══════════ BEYOND BENGALURU: OVERVIEW ══════════ -->
@@ -595,9 +631,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 
     <!-- ══════════ ESDM VERTICAL ══════════ -->
     <div class="section" id="section-esdm-overview">
-      <div class="section-head"><div><div class="sh-title editable-label" data-label="esdmov_title">ESDM Overview</div><div class="sh-sub">Companies &amp; investment pipeline</div></div></div>
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="esdmov_title">ESDM Overview</div><div class="sh-sub">Companies, investment &amp; pipeline</div></div></div>
       <div class="overview-stats" id="esdm-stats"></div>
-      <div id="tbl-esdm"></div>
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchSubTab('esdm','companies',this)">Companies / Units</div>
+        <div class="tab" onclick="switchSubTab('esdm','pipeline',this)">Pipeline</div>
+      </div>
+      <div id="esdm-companies"><div id="tbl-esdm"></div></div>
+      <div id="esdm-pipeline" style="display:none"><div id="tbl-esdm-pipeline"></div></div>
     </div>
     <div class="section" id="section-esdm-policy">
       <div class="section-head"><div><div class="sh-title editable-label" data-label="esdmpol_title">ESDM Policy Enablement</div><div class="sh-sub">Applications &amp; incentives</div></div></div>
@@ -691,7 +732,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
     <button class="btn btn-sm" onclick="closeSubPage('sub-generic')">← Back</button>
     <div class="sub-title editable-label" id="sub-title" data-label="">Details</div>
     <div class="topbar-right">
-      <label class="btn btn-sm btn-gold upload-btn edit-only">📥 Import CSV<input type="file" accept=".csv" onchange="handleCSVImport(event)"></label>
+      <label class="btn btn-sm btn-gold upload-btn edit-only">📥 Import CSV/Excel<input type="file" accept=".csv,.xlsx,.xls" onchange="handleCSVImport(event)"></label>
+      <button class="btn btn-sm" onclick="exportTableXLSX(SUB_STATE.cid)">⬇ Excel</button>
       <button class="btn btn-sm" onclick="exportCurrentTableCSV()">⬇ CSV</button>
       <button class="btn btn-sm btn-primary edit-only" onclick="openRecordModal(SUB_STATE.type,null)">+ Add</button>
     </div>
@@ -801,6 +843,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
    Everyone can VIEW everything; EDIT is gated by role + vertical access.
    ══════════════════════════════════════════════════════════════════ */
 
+// ⚠️ PASTE YOUR PROJECT KEYS HERE (Settings → API in project xzijwdjqydcvmnaoisyj)
 const SUPABASE_URL = "https://xzijwdjqydcvmnaoisyj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QgS6dPLlExt8td9irKCUhw_4hJUNq6F";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -818,22 +861,51 @@ const VERTICALS = {
   talent:  { name:'Talent Accelerator', icon:'◎', desc:'Nipuna · Super 100 / IAAP' }
 };
 
-/* ── CURRENT USER ── */
-let ME = null; // {id,email,name,title,role,cluster,access:[verticals]}
+/* ── CURRENT USER ──
+   ME = {id,email,name,title,role,cluster,access:[verticals],
+         view_all:bool, edit_all:bool, is_super:bool, edit_seedfund_bb:bool}
+   role: 'admin' (admin team) | 'editor' | 'viewer'
+   - is_super: Varun only — Admin Console + field renaming
+   - view_all: sees every vertical in the sidebar (admin team)
+   - edit_all: can edit every vertical (CEO/CAO + super)
+   - access: which verticals an editor may edit
+   - cluster: BB cluster managers — edit only their cluster
+*/
+let ME = null;
 
-function canEditVertical(vKey){
+function isSuper(){ return !!(ME && ME.is_super); }
+function canViewVertical(vKey){
   if(!ME) return false;
-  if(ME.role==='viewer') return false;
-  if(ME.role==='admin') return true;
+  if(ME.view_all) return true;
   return (ME.access||[]).includes(vKey);
 }
-// generic "can edit this section" — sections carry a vertical tag
-function canEdit(){ return CUR_VERTICAL ? canEditVertical(CUR_VERTICAL) : (ME && ME.role!=='viewer'); }
+function canEditVertical(vKey){
+  if(!ME) return false;
+  if(ME.edit_all) return true;
+  if(ME.role==='viewer') return false;
+  // cross-vertical exception: BB VP/Associate may edit Cluster Seed Fund (a startups table)
+  return (ME.access||[]).includes(vKey);
+}
+// row-level: BB cluster managers edit only their cluster
+function canEditRow(vKey, row){
+  if(!canEditVertical(vKey)) {
+    // seedfund cross-edit handled by caller
+    return false;
+  }
+  if(ME.edit_all) return true;
+  if(vKey==='bb' && ME.cluster){
+    // cluster manager: only their cluster's rows
+    if(row && row.cluster && row.cluster!==ME.cluster) return false;
+  }
+  return true;
+}
+function canEdit(){ return CUR_VERTICAL ? canEditVertical(CUR_VERTICAL) : false; }
 let CUR_VERTICAL = 'bb';
 
 function applyEditMode(){
   const app = document.getElementById('app');
   if(canEdit()) app.classList.add('can-edit'); else app.classList.remove('can-edit');
+  if(isSuper()) app.classList.add('can-rename'); else app.classList.remove('can-rename');
 }
 
 /* ════════ SCHEMA: drives generic tables, modals, detail dialogs, CSV ════════
@@ -1010,7 +1082,9 @@ const SCHEMAS = {
   awareness: { table:'awareness', label:'Incentives Awareness Drive', vertical:'bb', cluster:true,
     columns:[{key:'activity',label:'Activity',type:'text'},{key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},{key:'date',label:'Date',type:'date'},{key:'reach',label:'Reach',type:'number'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
   policypipeline: { table:'policypipeline', label:'Strategy & Pipeline', vertical:'bb',
-    columns:[{key:'item',label:'Item',type:'text'},{key:'category',label:'Category',type:'select',options:['Communications','NRI','Innovation','Other']},{key:'owner',label:'Owner',type:'text'},{key:'status',label:'Status',type:'select',options:['todo','inprogress','done']},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]}
+    columns:[{key:'item',label:'Item',type:'text'},{key:'category',label:'Category',type:'select',options:['Communications','NRI','Innovation','Other']},{key:'owner',label:'Owner',type:'text'},{key:'status',label:'Status',type:'select',options:['todo','inprogress','done']},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  esdm_pipeline: { table:'esdm_pipeline', label:'ESDM Pipeline', vertical:'esdm', cluster:true,
+    columns:[{key:'name',label:'Company / Lead',type:'text'},{key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},{key:'type',label:'Type',type:'select',options:['EMC','PCB','Semiconductor','IoT','Component','Other']},{key:'investment',label:'Potential Investment (₹Cr)',type:'number'},{key:'stage',label:'Stage',type:'select',options:['Lead','Engaged','Due Diligence','Committed']},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]}
 };
 
 /* in-memory cache of each table's rows */
@@ -1068,7 +1142,7 @@ function renderTable(containerId, key, opts={}){
   const sc=SCHEMAS[key];
   const rows=(opts.rows||DATA[key]||[]).filter(opts.filter||(()=>true));
   const cols=sc.columns.filter(c=>!c.inDetailOnly);
-  const editable=canEditVertical(sc.vertical);
+  const editable=(opts.forceEdit===true)||canEditVertical(sc.vertical);
   TABLE_REG[containerId]={key,opts,selected:new Set()};
 
   let toolbar='';
@@ -1108,10 +1182,12 @@ function renderTable(containerId, key, opts={}){
         else disp=esc(val!=null&&val!==''?val:'—');
         body+=`<td>${disp}</td>`;
       });
+      // per-row edit gating: cluster managers edit only their cluster's rows
+      const rowEdit = editable && (opts.forceEdit===true || ME.edit_all || !(sc.vertical==='bb' && ME.cluster && r.cluster && r.cluster!==ME.cluster));
       body+=`<td><div class="row-actions" style="justify-content:flex-end">
         <button class="icon-btn" title="View" onclick="openDetail('${key}',${r.id})">👁</button>
-        ${editable?`<button class="icon-btn" title="Edit" onclick="openRecordModal('${key}',${r.id})">✎</button>`:''}
-        ${editable?`<button class="icon-btn danger" title="Delete" onclick="confirmDelete('${key}',${r.id},'${containerId}')">🗑</button>`:''}
+        ${rowEdit?`<button class="icon-btn" title="Edit" onclick="openRecordModal('${key}',${r.id})">✎</button>`:''}
+        ${rowEdit?`<button class="icon-btn danger" title="Delete" onclick="confirmDelete('${key}',${r.id},'${containerId}')">🗑</button>`:''}
       </div></td>`;
       body+='</tr>';
     });
@@ -1243,13 +1319,13 @@ function exportCurrentTableCSV(){if(SUB_STATE.cid)exportTableCSV(SUB_STATE.cid);
 /* ════════ NAVIGATION ════════ */
 const SECTION_VERTICAL={ // map section -> vertical (for edit gating + topbar)
   kdem:'bb', overview:'bb', clusteroverview:'bb', clusters:'bb', clusterevents:'bb', policy:'bb',
-  communications:'bb', nri:'bb', ecosystem:'bb', bb:'bb',
-  'itgcc-gccs':'itgcc','itgcc-itbpm':'itgcc','itgcc-gia':'itgcc','itgcc-avgc':'itgcc','itgcc-coes':'itgcc','itgcc-policy':'itgcc',
+  communications:'bb', nri:'bb', ecosystem:'bb', bb:'bb', 'bb-seedfund':'bb',
+  'itgcc-overview':'itgcc','itgcc-gccs':'itgcc','itgcc-itbpm':'itgcc','itgcc-gia':'itgcc','itgcc-avgc':'itgcc','itgcc-coes':'itgcc','itgcc-policy':'itgcc',
   'esdm-overview':'esdm','esdm-policy':'esdm',
-  'su-registrations':'startups','su-policy':'startups','su-kan':'startups','su-seedfund':'startups','su-blue':'startups','su-delegations':'startups','su-grounded':'startups','su-partnerevents':'startups',
-  'ta-nipuna':'talent','ta-super100':'talent', admin:'bb'
+  'su-overview':'startups','su-registrations':'startups','su-policy':'startups','su-kan':'startups','su-seedfund':'startups','su-blue':'startups','su-delegations':'startups','su-grounded':'startups','su-partnerevents':'startups',
+  'talent-overview':'talent','ta-nipuna':'talent','ta-super100':'talent', admin:'bb'
 };
-const SECTION_TITLES={kdem:'KDEM Main Dashboard',overview:'BB Overview',clusteroverview:'Cluster Overview',clusters:'Cluster Ops',clusterevents:'Cluster Events',policy:'Policy Enablement',communications:'Communications',nri:'NRI Forums',ecosystem:'Innovation Ecosystem',bb:'About Beyond Bengaluru',admin:'Admin Console'};
+const SECTION_TITLES={kdem:'KDEM Overview',overview:'BB Overview','itgcc-overview':'IT / GCC Overview','esdm-overview':'ESDM Overview','su-overview':'Startups & Innovation Overview','talent-overview':'Talent Overview','bb-seedfund':'Cluster Seed Fund',clusteroverview:'Cluster Overview',clusters:'Cluster Ops',clusterevents:'Cluster Events',policy:'Policy Enablement',communications:'Communications',nri:'NRI Forums',ecosystem:'Innovation Ecosystem',bb:'About Beyond Bengaluru',admin:'Admin Console'};
 
 let activeSection='kdem';
 function toggleNavGroup(el){el.parentElement.classList.toggle('open');}
@@ -1288,6 +1364,10 @@ function renderSection(id){
     case 'ecosystem': return renderEcosystem();
     case 'bb': return renderFactsheet('bb');
     case 'admin': return renderAdmin();
+    case 'itgcc-overview': return renderVerticalOverview('itgcc');
+    case 'talent-overview': return renderVerticalOverview('talent');
+    case 'su-overview': return renderVerticalOverview('startups');
+    case 'bb-seedfund': return renderBBSeedFund();
     case 'itgcc-gccs': return renderWithStats('gcc-stats','gccs',[['Landed',r=>r.status==='landed'],['Pipeline',r=>r.status==='pipeline'],['Total',()=>true]],'tbl-gccs');
     case 'itgcc-itbpm': return renderTable('tbl-itbpm','itbpm',{});
     case 'itgcc-gia': return renderTable('tbl-gia','gia',{});
@@ -1336,16 +1416,16 @@ function bindEditableLabels(root){
   (root||document).querySelectorAll('.editable-label[data-label]').forEach(el=>{
     if(el._bound)return;el._bound=true;
     if(LABELS[el.dataset.label]!=null)el.textContent=LABELS[el.dataset.label];
-    el.addEventListener('focus',()=>{if(!canEdit())el.blur();});
+    el.addEventListener('focus',()=>{if(!isSuper())el.blur();});
     el.addEventListener('blur',async()=>{
-      if(!canEdit())return;const k=el.dataset.label;const val=el.textContent.trim();
+      if(!isSuper())return;const k=el.dataset.label;const val=el.textContent.trim();
       if(LABELS[k]===val)return;LABELS[k]=val;
       const {error}=await sb.from('labels').upsert({key:k,value:val},{onConflict:'key'});
       if(error)toast('Label save failed');else toast('Renamed');
     });
   });
-  // toggle contenteditable based on permission
-  (root||document).querySelectorAll('.editable-label').forEach(el=>{el.setAttribute('contenteditable',canEdit());});
+  // Only the super-admin can rename labels
+  (root||document).querySelectorAll('.editable-label').forEach(el=>{el.setAttribute('contenteditable',isSuper());});
 }
 
 /* ════════ FACTSHEET ════════ */
@@ -1486,19 +1566,50 @@ function renderEcosystem(){
 /* ════════ ESDM / STARTUPS / TALENT stat sections ════════ */
 function renderESDMOverview(){
   const e=DATA.esdm||[];const invest=e.reduce((s,x)=>s+(+x.investment||0),0);const jobs=e.reduce((s,x)=>s+(+x.jobs||0),0);
-  const se=document.getElementById('esdm-stats');se.innerHTML=statCards([['Total Units',e.length,'accent'],['Investment (₹Cr)',Math.round(invest),'gold'],['Jobs',jobs,'green'],['Operational',e.filter(x=>x.status==='operational').length,'teal']]);
-  bindEditableLabels(se);renderTable('tbl-esdm','esdm',{});
+  const pipe=DATA.esdm_pipeline||[];const pipeInvest=pipe.reduce((s,x)=>s+(+x.investment||0),0);
+  const se=document.getElementById('esdm-stats');se.innerHTML=statCards([['Total Units',e.length,'accent'],['Investment (₹Cr)',Math.round(invest),'gold'],['Jobs',jobs,'green'],['Pipeline (₹Cr)',Math.round(pipeInvest),'purple']]);
+  bindEditableLabels(se);
+  renderTable('tbl-esdm','esdm',{});
+  renderTable('tbl-esdm-pipeline','esdm_pipeline',{});
+}
+/* Generic per-vertical overview panel (BB-style): stat cards + events + activity */
+function renderVerticalOverview(vKey){
+  const statsId='vov-'+vKey+'-stats', evId='vov-'+vKey+'-events', tlId='vov-'+vKey+'-timeline';
+  const defs=verticalOverviewStats(vKey);
+  const se=document.getElementById(statsId);
+  if(se){se.innerHTML=defs.map(([l,n,c,sub])=>`<div class="stat-card" ${sub?`onclick="openSubPage('${sub}')"`:'style="cursor:default"'}><div class="stat-top-bar" style="background:var(--${c})"></div><div class="stat-label editable-label">${esc(l)}</div><div class="stat-main"><span class="stat-number">${esc(n)}</span></div>${sub?'<div class="stat-view-link">View all →</div>':''}</div>`).join('');bindEditableLabels(se);}
+  // events for this vertical (events table has optional vertical field; else show all general)
+  const today=new Date();today.setHours(0,0,0,0);
+  const evs=(DATA.events||[]).filter(e=>e.date&&new Date(e.date)>=today&&(!e.vertical||e.vertical===vKey)).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,6);
+  const eel=document.getElementById(evId);
+  if(eel)eel.innerHTML=evs.length?evs.map(e=>`<div class="member-card" style="border-radius:0;border-left:none;border-right:none;margin:0" onclick="openDetailEvent(${e.id})"><div class="avatar av-blue">${new Date(e.date).getDate()}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${esc(e.name)}</div><div style="font-size:11px;color:var(--text3)">${esc(e.type||'')} · ${fmtDate(e.date)}</div></div></div>`).join(''):'<div style="padding:18px;color:var(--text3);font-size:12px">No upcoming events.</div>';
+  // recent activity for this vertical
+  const acts=(DATA.activities||[]).filter(a=>!a.vertical||a.vertical===vKey).slice(0,8);
+  const tel=document.getElementById(tlId);
+  if(tel)tel.innerHTML=acts.length?acts.map(tlItem).join(''):'<div style="color:var(--text3);font-size:12px">No activity logged.</div>';
+}
+function verticalOverviewStats(vKey){
+  if(vKey==='itgcc'){const g=DATA.gccs||[],it=DATA.itbpm||[],coe=DATA.coes||[];return [['GCCs',g.length,'accent',null],['IT/BPM Cos',it.length,'green',null],['CoEs',coe.length,'gold',null],['AVGC',(DATA.avgc||[]).length,'purple',null]];}
+  if(vKey==='startups'){const su=DATA.su_startups||[],seed=DATA.seedfund||[];return [['Registered Startups',su.length,'accent','startups'],['KAN (C1+C2)',(DATA.kan_c1||[]).length+(DATA.kan_c2||[]).length,'green',null],['Seed Fund LOIs',seed.length,'gold',null],['BLUE Editions',(DATA.blue_editions||[]).length,'purple',null]];}
+  if(vKey==='talent'){const n=DATA.nipuna||[];const enr=n.reduce((s,x)=>s+(+x.enrolled||0),0),pl=n.reduce((s,x)=>s+(+x.placed||0),0);return [['Nipuna Programs',n.length,'accent',null],['Enrolled',enr,'green',null],['Placed',pl,'gold',null],['Super 100 / IAAP',(DATA.super100||[]).length,'purple',null]];}
+  return [['Records',0,'accent',null]];
+}
+/* BB-side Cluster Seed Fund (mirrors S&I seedfund table; BB VP/Associate may edit) */
+function renderBBSeedFund(){
+  renderSeedFundInto('bb-seed-stats','tbl-bb-seedfund', ME.edit_seedfund_bb || ME.edit_all);
+}
+function renderSeedFund(){ renderSeedFundInto('seed-stats','tbl-seedfund', canEditVertical('startups')); }
+function renderSeedFundInto(statsId,tblId,allowEdit){
+  const f=DATA.seedfund||[];const total=f.reduce((s,x)=>s+(+x.amount||0),0);
+  const se=document.getElementById(statsId);
+  if(se){se.innerHTML=statCards([['LOIs Received',f.filter(x=>x.status==='LOI Received').length,'gold'],['Approved',f.filter(x=>x.status==='Approved').length,'green'],['Disbursed (₹L)',Math.round(f.filter(x=>x.status==='Disbursed').reduce((s,x)=>s+(+x.amount||0),0)),'teal'],['Total Committed (₹L)',Math.round(total),'accent']]);bindEditableLabels(se);}
+  renderTable(tblId,'seedfund',{forceEdit:allowEdit});
 }
 function renderSUReg(){
   const s=DATA.su_startups||[],d=DATA.su_drives||[],p=DATA.su_pipeline||[];
   const se=document.getElementById('sukar-stats');se.innerHTML=statCards([['Registered Startups',s.length,'accent'],['Registration Drives',d.length,'green'],['Pipeline',p.length,'gold']]);
   bindEditableLabels(se);
   renderTable('tbl-su-startups','su_startups',{});renderTable('tbl-su-drives','su_drives',{});renderTable('tbl-su-pipeline','su_pipeline',{});
-}
-function renderSeedFund(){
-  const f=DATA.seedfund||[];const total=f.reduce((s,x)=>s+(+x.amount||0),0);
-  const se=document.getElementById('seed-stats');se.innerHTML=statCards([['LOIs Received',f.filter(x=>x.status==='LOI Received').length,'gold'],['Approved',f.filter(x=>x.status==='Approved').length,'green'],['Disbursed (₹L)',Math.round(f.filter(x=>x.status==='Disbursed').reduce((s,x)=>s+(+x.amount||0),0)),'teal'],['Total Committed (₹L)',Math.round(total),'accent']]);
-  bindEditableLabels(se);renderTable('tbl-seedfund','seedfund',{});
 }
 function renderNipuna(){
   const n=DATA.nipuna||[];const enr=n.reduce((s,x)=>s+(+x.enrolled||0),0),pl=n.reduce((s,x)=>s+(+x.placed||0),0);
@@ -1515,7 +1626,7 @@ function renderSuper100(){
 function switchPolicyTab(t,el){['apps','awareness','pipeline'].forEach(x=>document.getElementById('policy-'+x).style.display='none');document.getElementById('policy-'+t).style.display='block';el.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');}
 function switchCommTab(t,el){['reminders','followups','notes','database'].forEach(x=>document.getElementById('comm-'+x).style.display='none');document.getElementById('comm-'+t).style.display='block';el.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');}
 function switchSubTab(group,t,el){el.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');
-  const ids={sukar:['startups','drives','pipeline'],kan:['c1','c2'],blue:['editions','planning','investors','pipeline','success']}[group];
+  const ids={sukar:['startups','drives','pipeline'],kan:['c1','c2'],blue:['editions','planning','investors','pipeline','success'],esdm:['companies','pipeline']}[group];
   ids.forEach(x=>document.getElementById(group+'-'+x).style.display='none');document.getElementById(group+'-'+t).style.display='block';}
 /* ════════ CLUSTER EVENTS (agenda / speakers / tasks + Word import) ════════ */
 let activeCEEventId=null, activeCETab='agenda';
@@ -1657,7 +1768,7 @@ function openSubPage(type){
   else if(key==='ecosystem'){defs=[['Hubs',rows.length,'accent'],['CoEs',rows.filter(r=>r.eco_type==='CoE').length,'gold'],['Incubators',rows.filter(r=>r.eco_type==='Incubator/TBI').length,'green']];}
   else if(key==='nri'){const c=rows.reduce((s,r)=>s+(+r.commit||0),0);defs=[['Members',rows.length,'accent'],['Commitments (₹Cr)',Math.round(c),'gold']];}
   const se=document.getElementById('sub-stats');se.innerHTML=statCards(defs);bindEditableLabels(se);
-  renderTable('sub-table',key,{toolbar:false});
+  renderTable('sub-table',key,{});
   document.getElementById('sub-generic').classList.add('open');
 }
 function closeSubPage(id){document.getElementById(id).classList.remove('open');}
@@ -1694,8 +1805,21 @@ async function bootSession(){
     // fallback minimal profile
     prof={id:user.id,email:user.email,name:user.email.split('@')[0],role:'viewer',access:[],title:'',cluster:''};
   }
-  ME={id:user.id,email:user.email,name:prof.name||user.email,title:prof.title||'',role:prof.role||'viewer',cluster:prof.cluster||'',access:prof.access||[]};
-  // editors with no explicit access get their... default: all verticals editable except admin-only? Per requirement: edit only respective verticals. Keep as stored.
+  const access=prof.access||[];
+  // Derive permission flags. Columns may be absent on older rows -> sensible fallbacks.
+  const isAdminTeam = (prof.role==='admin');
+  ME={
+    id:user.id, email:user.email,
+    name:prof.name||user.email, title:prof.title||'',
+    role:prof.role||'viewer', cluster:prof.cluster||'', access:access,
+    is_super: prof.is_super===true,
+    // admin team & super see all; otherwise see only granted verticals
+    view_all: (prof.view_all===true) || isAdminTeam || prof.is_super===true,
+    // edit_all: super + admin-team members explicitly flagged (CEO/CAO). HR/HR-Admin: false.
+    edit_all: (prof.edit_all===true) || prof.is_super===true
+  };
+  // BB VP & Associate may also edit the Cluster Seed Fund (a startups table)
+  ME.edit_seedfund_bb = access.includes('bb') && /vp|associate/i.test(ME.title||'');
   showApp();
   await initData();
 }
@@ -1706,15 +1830,34 @@ function showApp(){
   document.getElementById('user-avatar').textContent=initials(ME.name);
   document.getElementById('user-name').textContent=ME.name;
   document.getElementById('user-role').textContent=ME.title||cap(ME.role);
-  const rp=document.getElementById('topbar-role');rp.textContent=ME.role;rp.className='role-pill role-'+ME.role;
-  if(ME.role==='admin'){document.getElementById('admin-nav-label').style.display='';document.getElementById('admin-nav-item').style.display='';}
+  const rp=document.getElementById('topbar-role');rp.textContent=ME.title?ME.title:ME.role;rp.className='role-pill role-'+ME.role;
+  // Admin Console: super-admin (Varun) only
+  if(isSuper()){document.getElementById('admin-nav-label').style.display='';document.getElementById('admin-nav-item').style.display='';}
+  applySidebarVisibility();
   applyEditMode();
+}
+/* Show only the vertical groups this user may view (admin team sees all). */
+function applySidebarVisibility(){
+  document.querySelectorAll('.nav-group[data-vertical]').forEach(grp=>{
+    const vk=grp.dataset.vertical;
+    grp.style.display = canViewVertical(vk) ? '' : 'none';
+  });
+  // KDEM Overview (all-verticals) only for admin team / super
+  const kdemItem=document.querySelector('.nav-item[data-section="kdem"]');
+  if(kdemItem)kdemItem.style.display = ME.view_all ? '' : 'none';
+  const ovLabel=document.querySelector('.nav-section-label');
+  if(ovLabel)ovLabel.style.display = ME.view_all ? '' : 'none';
+  // The BB "Cluster Seed Fund" nav item (added in BB group) shows if BB-viewer
+  // Open the first visible group so the user lands somewhere sensible.
+  const firstVisible=[...document.querySelectorAll('.nav-group[data-vertical]')].find(g=>g.style.display!=='none');
+  document.querySelectorAll('.nav-group').forEach(g=>g.classList.remove('open'));
+  if(firstVisible)firstVisible.classList.add('open');
 }
 
 /* ════════ ADMIN CONSOLE ════════ */
 let MEMBERS=[];
 async function renderAdmin(){
-  if(ME.role!=='admin'){document.getElementById('admin-members').innerHTML='<div class="empty-state">Admin only.</div>';return;}
+  if(!isSuper()){document.getElementById('admin-members').innerHTML='<div class="empty-state">Admin Console is restricted.</div>';return;}
   const {data}=await sb.from('profiles').select('*').order('role');
   MEMBERS=data||[];
   document.getElementById('admin-members').innerHTML=MEMBERS.map(m=>`
@@ -1772,7 +1915,13 @@ async function initData(){
   // load all schema tables in parallel
   await Promise.all(Object.keys(SCHEMAS).map(k=>loadTable(k)));
   await Promise.all([loadTable2('events','events'),loadTable2('activities','activities'),loadTable2('clusterevents','clusterevents'),loadTable2('nrievents','nrievents'),loadTable2('cluster_event_items','cluster_event_items')]);
-  showSection('kdem');
+  // Land on KDEM Overview only if the user can see all verticals; else their own vertical.
+  if(ME.view_all){ showSection('kdem'); }
+  else {
+    const firstV=(ME.access||[])[0]||'bb';
+    const landing={itgcc:'itgcc-overview',esdm:'esdm-overview',startups:'su-overview',bb:'overview',talent:'talent-overview'}[firstV]||'overview';
+    showSection(landing);
+  }
   bindEditableLabels(document);
   subscribeRealtime();
 }
@@ -1791,6 +1940,7 @@ function subscribeRealtime(){
 document.addEventListener('DOMContentLoaded',async()=>{
   // expose for inline handlers
   Object.assign(window,{doLogin,doLogout,toggleNavGroup,showSection,openSubPage,closeSubPage,openModal,closeModal,
+    renderVerticalOverview,renderBBSeedFund,renderSeedFund,
     openRecordModal,saveRecord,openDetail,confirmDelete,deleteSelected,toggleSelect,toggleSelectAll,
     importToTable,exportTableCSV,exportTableXLSX,handleCSVImport,exportCurrentTableCSV,
     renderClusterDetail,switchPolicyTab,switchCommTab,switchSubTab,renderClusterOverview,
