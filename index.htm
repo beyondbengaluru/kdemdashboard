@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDEM Ops Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F8F7F2;
+  --bg2: #FCFBF8;
+  --bg3: #FFFFFF;
+  --bg4: #EEECE5;
+  --border: rgba(80,70,50,0.06);
+  --border2: rgba(80,70,50,0.12);
+  --text: #2A2A2A;
+  --text2: #5F5F5F;
+  --text3: #8A8A8A;
+  --accent: #3B82F6;
+  --accent2: #2563EB;
+  --gold: #C89B3C;
+  --gold2: #8A6720;
+  --green: #2E9B67;
+  --red: #D85B5B;
+  --purple: #7C5CF4;
+  --teal: #1AA79A;
+  --orange: #E98A3A;
+  --font: 'Sora', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --radius: 10px;
+  --radius2: 16px;
+  --sidebar-w: 248px;
+  --transition: 0.18s ease;
+}
+
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;font-size:14px;line-height:1.6}
+
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);background:var(--bg3);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border)}
+.logo-kdem{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:3px}
+.logo-name{font-size:16px;font-weight:700;color:var(--text);letter-spacing:-0.02em;line-height:1.2}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.nav-section-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:14px 18px 5px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 18px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;position:relative;user-select:none;transition:all var(--transition);border-radius:0}
+.nav-item:hover{background:var(--bg4);color:var(--text)}
+.nav-item.active{background:rgba(59,130,246,0.07);color:var(--accent);font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:5px;bottom:5px;width:3px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
+.sidebar-bottom{margin-top:auto;padding:14px 18px;border-top:1px solid var(--border)}
+.sidebar-user{display:flex;align-items:center;gap:10px}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:rgba(59,130,246,0.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent)}
+.user-name{font-size:12px;font-weight:600;color:var(--text)}
+.user-role{font-size:10px;color:var(--text3)}
+
+/* MAIN */
+#main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* TOPBAR */
+#topbar{height:54px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px;position:sticky;top:0;z-index:90}
+.topbar-title{font-size:15px;font-weight:700;color:var(--text);flex:1;letter-spacing:-0.01em}
+.cluster-select-wrap{position:relative}
+.cluster-select-wrap select{background:var(--bg4);border:1px solid var(--border2);border-radius:var(--radius);padding:6px 30px 6px 12px;color:var(--text);font-family:var(--font);font-size:12px;cursor:pointer;appearance:none;outline:none;font-weight:500}
+.cluster-select-wrap::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:10px;pointer-events:none}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text);transition:all var(--transition)}
+.btn:hover{background:var(--bg4)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn-gold{background:rgba(200,155,60,0.1);border-color:rgba(200,155,60,0.25);color:var(--gold2)}
+.btn-gold:hover{background:rgba(200,155,60,0.18)}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-icon{padding:5px 8px;font-size:13px}
+
+/* CONTENT */
+#content{padding:26px 28px;flex:1}
+.section{display:none}
+.section.active{display:block}
+
+/* STAT CARDS (clickable) */
+.overview-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;cursor:pointer;transition:all var(--transition);position:relative;overflow:hidden}
+.stat-card:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(0,0,0,0.06);transform:translateY(-1px)}
+.stat-top-bar{height:3px;position:absolute;top:0;left:0;right:0;border-radius:var(--radius2) var(--radius2) 0 0}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);font-weight:600;margin-bottom:6px}
+.stat-main{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
+.stat-number{font-size:30px;font-weight:700;font-family:var(--mono);color:var(--text);letter-spacing:-0.02em;line-height:1}
+.stat-unit{font-size:13px;font-weight:600;color:var(--text2)}
+.stat-sub{font-size:11px;color:var(--text3)}
+.stat-icon-bg{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:36px;opacity:0.06;font-weight:700}
+.stat-view-link{font-size:10px;color:var(--accent);text-decoration:none;letter-spacing:0.04em;text-transform:uppercase;font-weight:600;margin-top:8px;display:inline-block;opacity:0}
+.stat-card:hover .stat-view-link{opacity:1}
+
+/* PANEL */
+.panel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);margin-bottom:18px}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.panel-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.panel-body{padding:18px}
+.panel-body-flush{padding:0}
+
+/* TABLES */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;padding:9px 14px;color:var(--text3);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:0.07em;border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg4)}
+.data-table td:first-child{color:var(--text);font-weight:500}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:500;white-space:nowrap;gap:4px}
+.tag-blue{background:rgba(59,130,246,0.1);color:#2563EB}
+.tag-green{background:rgba(46,155,103,0.1);color:#1e7a52}
+.tag-gold{background:rgba(200,155,60,0.12);color:var(--gold2)}
+.tag-red{background:rgba(216,91,91,0.1);color:#b03a3a}
+.tag-purple{background:rgba(124,92,244,0.1);color:#5b35c4}
+.tag-teal{background:rgba(26,167,154,0.1);color:#0d7a72}
+.tag-gray{background:var(--bg4);color:var(--text2)}
+.tag-orange{background:rgba(233,138,58,0.1);color:#b85e15}
+
+/* PRIORITY */
+.p-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;flex-shrink:0}
+.p-high{background:var(--red)}
+.p-medium{background:var(--gold)}
+.p-low{background:var(--green)}
+
+/* FORM */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;color:var(--text2);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius);padding:9px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border-color var(--transition);appearance:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent)}
+.form-select option{background:var(--bg3)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(30,25,15,0.35);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity var(--transition);backdrop-filter:blur(3px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);padding:26px;width:560px;max-width:96vw;max-height:88vh;overflow-y:auto;transform:translateY(10px);transition:transform var(--transition);box-shadow:0 20px 60px rgba(0,0,0,0.12)}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:20px;color:var(--text);display:flex;align-items:center;gap:10px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* SUB-PAGE OVERLAY */
+.sub-overlay{position:fixed;inset:0;background:var(--bg);z-index:150;display:none;flex-direction:column;overflow:hidden}
+.sub-overlay.open{display:flex}
+.sub-topbar{height:54px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px}
+.sub-body{flex:1;overflow-y:auto;padding:26px 28px}
+.sub-title{font-size:18px;font-weight:700;color:var(--text)}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-day-label{text-align:center;font-size:10px;color:var(--text3);padding:5px 0;text-transform:uppercase;letter-spacing:0.06em;font-weight:600}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--text2);border-radius:8px;cursor:pointer;position:relative;transition:background var(--transition);flex-direction:column;gap:2px;border:1px solid transparent}
+.cal-day:hover{background:var(--bg4)}
+.cal-day.today{background:var(--accent);color:#fff;font-weight:700;border-color:var(--accent)}
+.cal-day.has-event::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--gold);position:absolute;bottom:3px}
+.cal-day.other-month{opacity:0.3}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kanban-col{background:var(--bg4);border-radius:var(--radius2);padding:14px;min-height:180px}
+.kanban-col-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.kanban-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px;cursor:pointer;transition:all var(--transition)}
+.kanban-card:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(59,130,246,0.1)}
+.kanban-card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+.kanban-card-meta{font-size:11px;color:var(--text3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* TABS */
+.tab-bar{display:flex;gap:2px;background:var(--bg4);border-radius:var(--radius);padding:3px;margin-bottom:18px;width:fit-content;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text3);transition:all var(--transition);white-space:nowrap}
+.tab.active{background:var(--bg3);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.tab:hover:not(.active){color:var(--text2)}
+
+/* PROGRESS */
+.progress-bar{height:5px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-top:5px}
+.progress-fill{height:100%;border-radius:4px;transition:width 0.4s ease}
+
+/* TIMELINE */
+.timeline{padding-left:18px;border-left:2px solid var(--border)}
+.timeline-item{position:relative;padding-bottom:18px;padding-left:18px}
+.timeline-item::before{content:'';position:absolute;left:-9px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--bg4);border:2px solid var(--border2)}
+.timeline-item.done::before{background:var(--green);border-color:var(--green)}
+.timeline-item.active-t::before{background:var(--accent);border-color:var(--accent)}
+.timeline-date{font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:3px}
+.timeline-title{font-size:13px;font-weight:600;color:var(--text)}
+.timeline-desc{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* GRID UTILS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+/* MEMBER / EVENT CARDS */
+.member-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;transition:border-color var(--transition);cursor:pointer}
+.member-card:hover{border-color:var(--border2)}
+.avatar{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.av-blue{background:rgba(59,130,246,0.12);color:var(--accent2)}
+.av-green{background:rgba(46,155,103,0.12);color:#1e7a52}
+.av-gold{background:rgba(200,155,60,0.12);color:var(--gold2)}
+.av-purple{background:rgba(124,92,244,0.12);color:#5b35c4}
+
+/* SEARCH */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:8px 14px;margin-bottom:16px}
+.search-bar:focus-within{border-color:var(--accent)}
+.search-bar input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:13px}
+.search-bar input::placeholder{color:var(--text3)}
+
+/* CLUSTER EVENT CARD */
+.event-section-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);margin-bottom:18px;overflow:hidden}
+.event-section-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--bg4);border-bottom:1px solid var(--border);cursor:pointer}
+.event-section-title{font-size:14px;font-weight:700;color:var(--text)}
+.event-section-body{padding:18px 20px}
+.event-sub-tabs{display:flex;gap:2px;margin-bottom:16px}
+.event-sub-tab{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text3);transition:all var(--transition);white-space:nowrap;text-transform:uppercase;letter-spacing:0.05em}
+.event-sub-tab.active{background:var(--accent);color:#fff}
+.event-sub-tab:hover:not(.active){background:var(--bg4);color:var(--text)}
+
+/* POLICY TABLE */
+.policy-row-applied-yes{color:var(--green);font-weight:600}
+.policy-row-applied-no{color:var(--text3)}
+
+/* BB FACTS */
+.bb-fact-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:18px 20px;margin-bottom:12px}
+.bb-fact-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:10px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:36px 20px;color:var(--text3)}
+.empty-icon{font-size:32px;margin-bottom:10px;opacity:0.35}
+.empty-text{font-size:12px}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%)}
+  #main{margin-left:0}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .kanban{grid-template-columns:1fr}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .overview-stats{grid-template-columns:1fr 1fr}
+}
+
+/* ════════ NEW: AUTH / LOGIN ════════ */
+#login-screen{position:fixed;inset:0;z-index:500;background:linear-gradient(135deg,#F8F7F2 0%,#EEECE5 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+#login-screen.hidden{display:none}
+.login-card{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);padding:38px 34px;width:400px;max-width:96vw;box-shadow:0 24px 70px rgba(0,0,0,0.12)}
+.login-logo-k{font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:4px}
+.login-title{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:4px}
+.login-sub{font-size:12px;color:var(--text3);margin-bottom:26px}
+.login-err{background:rgba(216,91,91,0.1);color:#b03a3a;font-size:12px;padding:9px 12px;border-radius:var(--radius);margin-bottom:14px;display:none}
+.login-err.show{display:block}
+.login-hint{margin-top:18px;font-size:11px;color:var(--text3);line-height:1.7;border-top:1px solid var(--border);padding-top:14px}
+.login-hint b{color:var(--text2)}
+
+/* ════════ NEW: SIDEBAR GROUPS (collapsible verticals) ════════ */
+.nav-group-toggle{display:flex;align-items:center;gap:10px;padding:8px 18px;cursor:pointer;color:var(--text);font-size:13px;font-weight:600;user-select:none;transition:all var(--transition)}
+.nav-group-toggle:hover{background:var(--bg4)}
+.nav-group-toggle .chev{margin-left:auto;font-size:9px;color:var(--text3);transition:transform var(--transition)}
+.nav-group.open .chev{transform:rotate(90deg)}
+.nav-sub{display:none;flex-direction:column}
+.nav-group.open .nav-sub{display:flex}
+.nav-sub .nav-item{padding-left:42px;font-size:12.5px}
+.nav-locked{opacity:0.4;cursor:not-allowed}
+.nav-locked:hover{background:transparent;color:var(--text2)}
+
+/* ════════ NEW: ROLE BADGE / EDIT CONTROLS ════════ */
+.role-pill{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;padding:2px 7px;border-radius:6px}
+.role-admin{background:rgba(216,91,91,0.12);color:#b03a3a}
+.role-editor{background:rgba(59,130,246,0.12);color:var(--accent2)}
+.role-viewer{background:var(--bg4);color:var(--text2)}
+.topbar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.editable-label{cursor:text;border-bottom:1px dashed transparent;transition:border-color var(--transition)}
+.can-edit .editable-label:hover{border-bottom-color:var(--border2)}
+.editable-label[contenteditable=true]{border-bottom-color:var(--accent);outline:none;background:rgba(59,130,246,0.04)}
+.edit-only{display:none}
+.can-edit .edit-only{display:inline-flex}
+.row-actions{display:flex;gap:4px;white-space:nowrap}
+.icon-btn{width:26px;height:26px;border-radius:7px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--text2);transition:all var(--transition);padding:0}
+.icon-btn:hover{background:var(--bg4);color:var(--text)}
+.icon-btn.danger:hover{background:rgba(216,91,91,0.1);color:#b03a3a;border-color:rgba(216,91,91,0.3)}
+.sel-chk{width:15px;height:15px;cursor:pointer;accent-color:var(--accent)}
+
+/* ════════ NEW: TOOLBAR (table actions) ════════ */
+.tbl-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tbl-toolbar .spacer{flex:1}
+.upload-btn{position:relative;overflow:hidden}
+.upload-btn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ════════ NEW: DETAIL DIALOG ════════ */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-top:6px}
+.detail-item{}
+.detail-item .dl{font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);font-weight:600;margin-bottom:3px}
+.detail-item .dv{font-size:13px;color:var(--text);font-weight:500}
+.detail-item.full{grid-column:1/-1}
+
+/* ════════ NEW: FACTSHEET ════════ */
+.factsheet-editor{min-height:240px;background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius);padding:16px 18px;font-size:14px;line-height:1.8;color:var(--text);outline:none}
+.factsheet-editor:focus{border-color:var(--accent)}
+.factsheet-toolbar{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.fs-btn{padding:5px 10px;font-size:12px;border:1px solid var(--border2);background:var(--bg3);border-radius:7px;cursor:pointer;font-family:var(--font);color:var(--text2)}
+.fs-btn:hover{background:var(--bg4)}
+
+/* ════════ NEW: ADMIN CONSOLE ════════ */
+.admin-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:16px 18px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+.access-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.access-chip{display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;border:1px solid var(--border2);border-radius:8px;cursor:pointer;user-select:none}
+.access-chip.on{background:rgba(59,130,246,0.08);border-color:var(--accent);color:var(--accent2);font-weight:600}
+
+/* ════════ NEW: TOAST ════════ */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;padding:11px 20px;border-radius:var(--radius);font-size:13px;font-weight:500;z-index:600;opacity:0;transition:all 0.25s ease;box-shadow:0 8px 30px rgba(0,0,0,0.2)}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ════════ NEW: KDEM MAIN DASH ACCENTS ════════ */
+.vertical-tile{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;cursor:pointer;transition:all var(--transition);position:relative;overflow:hidden}
+.vertical-tile:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(0,0,0,0.06);transform:translateY(-1px)}
+.vertical-tile .vt-icon{font-size:26px;margin-bottom:10px}
+.vertical-tile .vt-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.vertical-tile .vt-desc{font-size:11px;color:var(--text3);line-height:1.5}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.section-head .sh-title{font-size:16px;font-weight:700;letter-spacing:-0.01em}
+.section-head .sh-sub{font-size:12px;color:var(--text3);margin-top:2px}
+</style>
+</head>
+<body>
+
+<!-- ════════ LOGIN ════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo-k">KDEM · Internal Ops</div>
+    <div class="login-title">KDEM Ops Center</div>
+    <div class="login-sub">Karnataka Digital Economy Mission — Vertical Tracker</div>
+    <div class="login-err" id="login-err"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="login-email" type="email" placeholder="name@kdem.in" autocomplete="username"></div>
+    <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:6px" onclick="doLogin()" id="login-btn">Sign In</button>
+    <div class="login-hint" id="login-hint"></div>
+  </div>
+</div>
+
+<!-- ════════ APP ════════ -->
+<div id="app" style="display:none;width:100%">
+
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-kdem">KDEM · Internal</div>
+    <div class="logo-name">Ops Center</div>
+    <div class="logo-sub">Vertical Tracker</div>
+  </div>
+
+  <div class="nav-section-label">Mission Control</div>
+  <div class="nav-item active" data-section="kdem"><span class="nav-icon">⬡</span> KDEM Main Dashboard</div>
+
+  <div class="nav-section-label">Verticals</div>
+
+  <!-- IT / GCC -->
+  <div class="nav-group" data-vertical="itgcc">
+    <div class="nav-group-toggle" onclick="toggleNavGroup(this)"><span class="nav-icon">▤</span> IT / ITeS / GCC <span class="chev">▶</span></div>
+    <div class="nav-sub">
+      <div class="nav-item" data-section="itgcc-gccs"><span class="nav-icon">·</span> GCCs</div>
+      <div class="nav-item" data-section="itgcc-itbpm"><span class="nav-icon">·</span> IT / BPM</div>
+      <div class="nav-item" data-section="itgcc-gia"><span class="nav-icon">·</span> GIA</div>
+      <div class="nav-item" data-section="itgcc-avgc"><span class="nav-icon">·</span> AVGC</div>
+      <div class="nav-item" data-section="itgcc-coes"><span class="nav-icon">·</span> CoEs</div>
+      <div class="nav-item" data-section="itgcc-policy"><span class="nav-icon">·</span> Policy Enablement</div>
+    </div>
+  </div>
+
+  <!-- ESDM -->
+  <div class="nav-group" data-vertical="esdm">
+    <div class="nav-group-toggle" onclick="toggleNavGroup(this)"><span class="nav-icon">◈</span> ESDM <span class="chev">▶</span></div>
+    <div class="nav-sub">
+      <div class="nav-item" data-section="esdm-overview"><span class="nav-icon">·</span> ESDM Overview</div>
+      <div class="nav-item" data-section="esdm-policy"><span class="nav-icon">·</span> Policy Enablement</div>
+    </div>
+  </div>
+
+  <!-- STARTUPS & INNOVATION -->
+  <div class="nav-group" data-vertical="startups">
+    <div class="nav-group-toggle" onclick="toggleNavGroup(this)"><span class="nav-icon">✦</span> Startups &amp; Innovation <span class="chev">▶</span></div>
+    <div class="nav-sub">
+      <div class="nav-item" data-section="su-registrations"><span class="nav-icon">·</span> Startup KA Registrations</div>
+      <div class="nav-item" data-section="su-policy"><span class="nav-icon">·</span> Policy Enablement</div>
+      <div class="nav-item" data-section="su-kan"><span class="nav-icon">·</span> KAN (Cohorts)</div>
+      <div class="nav-item" data-section="su-seedfund"><span class="nav-icon">·</span> Cluster Seed Fund</div>
+      <div class="nav-item" data-section="su-blue"><span class="nav-icon">·</span> BLUE</div>
+      <div class="nav-item" data-section="su-delegations"><span class="nav-icon">·</span> Delegations (Inbound)</div>
+      <div class="nav-item" data-section="su-grounded"><span class="nav-icon">·</span> Startups Grounded</div>
+      <div class="nav-item" data-section="su-partnerevents"><span class="nav-icon">·</span> Partner Events</div>
+    </div>
+  </div>
+
+  <!-- BEYOND BENGALURU -->
+  <div class="nav-group open" data-vertical="bb">
+    <div class="nav-group-toggle" onclick="toggleNavGroup(this)"><span class="nav-icon">⬢</span> Beyond Bengaluru <span class="chev">▶</span></div>
+    <div class="nav-sub">
+      <div class="nav-item" data-section="overview"><span class="nav-icon">·</span> BB Overview</div>
+      <div class="nav-item" data-section="clusteroverview"><span class="nav-icon">·</span> Cluster Overview</div>
+      <div class="nav-item" data-section="clusters"><span class="nav-icon">·</span> Cluster Ops</div>
+      <div class="nav-item" data-section="clusterevents"><span class="nav-icon">·</span> Cluster Events</div>
+      <div class="nav-item" data-section="policy"><span class="nav-icon">·</span> Policy Enablement</div>
+      <div class="nav-item" data-section="communications"><span class="nav-icon">·</span> Communications <span class="nav-badge" id="comm-badge">3</span></div>
+      <div class="nav-item" data-section="nri"><span class="nav-icon">·</span> NRI Forums</div>
+      <div class="nav-item" data-section="ecosystem"><span class="nav-icon">·</span> Innovation Ecosystem</div>
+      <div class="nav-item" data-section="bb"><span class="nav-icon">·</span> About BB</div>
+    </div>
+  </div>
+
+  <!-- TALENT -->
+  <div class="nav-group" data-vertical="talent">
+    <div class="nav-group-toggle" onclick="toggleNavGroup(this)"><span class="nav-icon">◎</span> Talent Accelerator <span class="chev">▶</span></div>
+    <div class="nav-sub">
+      <div class="nav-item" data-section="ta-nipuna"><span class="nav-icon">·</span> Nipuna</div>
+      <div class="nav-item" data-section="ta-super100"><span class="nav-icon">·</span> Super 100 / IAAP</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label" id="admin-nav-label" style="display:none">Administration</div>
+  <div class="nav-item" data-section="admin" id="admin-nav-item" style="display:none"><span class="nav-icon">⚙</span> Admin Console</div>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar">··</div>
+      <div style="flex:1">
+        <div class="user-name" id="user-name">—</div>
+        <div class="user-role" id="user-role">Beyond Bengaluru</div>
+      </div>
+      <button class="icon-btn" title="Sign out" onclick="doLogout()">⏻</button>
+    </div>
+  </div>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <div class="topbar-title" id="topbar-title">KDEM Main Dashboard</div>
+    <div class="topbar-right">
+      <span class="role-pill" id="topbar-role">—</span>
+    </div>
+  </div>
+
+  <div id="content">
+    <!-- ══════════ KDEM MAIN DASHBOARD ══════════ -->
+    <div class="section active" id="section-kdem">
+      <div class="overview-stats" id="kdem-stats"></div>
+      <div class="section-head" style="margin-top:8px"><div><div class="sh-title">Verticals</div><div class="sh-sub">Jump into any KDEM vertical</div></div></div>
+      <div class="grid-3" id="kdem-verticals"></div>
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-header"><div class="panel-title">◎ Recent Activity — All Verticals</div></div>
+        <div class="panel-body"><div class="timeline" id="kdem-timeline"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════ BEYOND BENGALURU: OVERVIEW ══════════ -->
+    <div class="section" id="section-overview">
+      <div class="overview-stats" id="bb-ov-stats"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">📅 Upcoming Events &amp; Meetings</div><button class="btn btn-sm edit-only" onclick="openEventModal()">+ Event</button></div>
+          <div class="panel-body panel-body-flush" id="ov-events-list" style="padding:0"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title" id="ov-cal-title">◉ Calendar</div></div>
+          <div class="panel-body"><div class="cal-grid" id="ov-cal-labels"></div><div class="cal-grid" id="ov-cal-body" style="margin-top:4px"></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">◎ Recent Activity</div><button class="btn btn-sm edit-only" onclick="openActivityModal()">+ Log</button></div>
+        <div class="panel-body"><div class="timeline" id="ov-timeline"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════ BB: CLUSTER OVERVIEW (dashboard per cluster) ══════════ -->
+    <div class="section" id="section-clusteroverview">
+      <div class="section-head"><div><div class="sh-title">Cluster Overview</div><div class="sh-sub">Stats, activity and industry anchors per cluster</div></div>
+        <div class="cluster-select-wrap"><select id="cov-cluster" onchange="renderClusterOverview()"></select></div>
+      </div>
+      <div id="cov-body"></div>
+    </div>
+
+    <!-- ══════════ BB: CLUSTER OPS ══════════ -->
+    <div class="section" id="section-clusters">
+      <div class="tab-bar" id="cluster-tabs"></div>
+      <div id="cluster-detail-body"></div>
+    </div>
+
+    <!-- ══════════ BB: CLUSTER EVENTS ══════════ -->
+    <div class="section" id="section-clusterevents">
+      <div class="section-head"><div><div class="sh-title">Cluster Events</div><div class="sh-sub">Agendas, speakers &amp; responsibilities — import agenda from Word</div></div>
+        <button class="btn btn-primary edit-only" onclick="openClusterEventAddModal()">+ New Event</button></div>
+      <div id="cluster-events-list"></div>
+    </div>
+
+    <!-- ══════════ BB: POLICY ENABLEMENT ══════════ -->
+    <div class="section" id="section-policy">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="bb_policy_title">Policy Enablement Hub</div><div class="sh-sub">Company applications across KITS &amp; sector policies</div></div></div>
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchPolicyTab('apps',this)">Applications</div>
+        <div class="tab" onclick="switchPolicyTab('awareness',this)">Incentives Awareness Drive</div>
+        <div class="tab" onclick="switchPolicyTab('pipeline',this)">Strategy &amp; Pipeline</div>
+      </div>
+      <div id="policy-apps"><div id="tbl-policy"></div></div>
+      <div id="policy-awareness" style="display:none"><div id="tbl-awareness"></div></div>
+      <div id="policy-pipeline" style="display:none"><div id="tbl-policypipeline"></div></div>
+    </div>
+
+    <!-- ══════════ BB: COMMUNICATIONS ══════════ -->
+    <div class="section" id="section-communications">
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchCommTab('reminders',this)">🔔 Reminders</div>
+        <div class="tab" onclick="switchCommTab('followups',this)">↪ Follow-ups</div>
+        <div class="tab" onclick="switchCommTab('notes',this)">📝 Notes</div>
+        <div class="tab" onclick="switchCommTab('database',this)">👥 Contacts DB</div>
+      </div>
+      <div id="comm-reminders"><div id="tbl-reminders"></div></div>
+      <div id="comm-followups" style="display:none"><div id="tbl-followups"></div></div>
+      <div id="comm-notes" style="display:none"><div id="tbl-notes"></div></div>
+      <div id="comm-database" style="display:none"><div id="tbl-contacts"></div></div>
+    </div>
+
+    <!-- ══════════ BB: NRI FORUMS ══════════ -->
+    <div class="section" id="section-nri">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="nri_title">NRI Investment Forums</div><div class="sh-sub">Diaspora engagement &amp; commitments</div></div></div>
+      <div class="grid-2">
+        <div><div id="tbl-nri"></div></div>
+        <div class="panel"><div class="panel-header"><div class="panel-title">◉ Forum Events</div><button class="btn btn-sm edit-only" onclick="openNRIEventModal()">+ Event</button></div><div class="panel-body panel-body-flush" id="tbl-nrievents"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════ BB: INNOVATION ECOSYSTEM ══════════ -->
+    <div class="section" id="section-ecosystem">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="eco_title">Innovation Ecosystem Infrastructure</div><div class="sh-sub">CoEs, TBIs, KAN, NAINs across clusters</div></div></div>
+      <div class="overview-stats" id="eco-stats"></div>
+      <div id="tbl-ecosystem"></div>
+    </div>
+
+    <!-- ══════════ BB: ABOUT ══════════ -->
+    <div class="section" id="section-bb">
+      <div class="section-head"><div><div class="sh-title">About Beyond Bengaluru</div><div class="sh-sub">Mission, clusters, policies &amp; live factsheet</div></div></div>
+      <div class="grid-3" style="margin-bottom:20px">
+        <div class="bb-fact-card"><div class="bb-fact-title">Mission</div><div class="editable-label" data-label="bb_mission" style="font-size:13px;color:var(--text2);line-height:1.7">Attract companies, investments, and talent to Karnataka's districts beyond Bengaluru through policy, infrastructure and ecosystem building.</div></div>
+        <div class="bb-fact-card"><div class="bb-fact-title">Clusters</div><div class="editable-label" data-label="bb_clusters" style="font-size:13px;color:var(--text2)">6 BB Clusters: Mysuru · Mangaluru · Hubli-Dharwad-Belagavi · Kalaburagi · Tumakuru · Shivamogga.</div></div>
+        <div class="bb-fact-card"><div class="bb-fact-title">Key Policies</div><div class="editable-label" data-label="bb_policies" style="font-size:13px;color:var(--text2)">Karnataka IT/ITeS Policy 2024 · Startup Policy 2022 · GCC Policy 2024.</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">📄 BB Factsheet</div><button class="btn btn-sm btn-primary edit-only" onclick="saveFactsheet('bb')">Save</button></div>
+        <div class="panel-body">
+          <div class="factsheet-toolbar edit-only">
+            <button class="fs-btn" onclick="fsCmd('bold')"><b>B</b></button>
+            <button class="fs-btn" onclick="fsCmd('italic')"><i>I</i></button>
+            <button class="fs-btn" onclick="fsCmd('insertUnorderedList')">• List</button>
+            <button class="fs-btn" onclick="fsCmd('formatBlock','h3')">H</button>
+            <button class="fs-btn" onclick="downloadFactsheetDocx('bb')">⬇ .docx</button>
+          </div>
+          <div class="factsheet-editor" id="factsheet-bb" contenteditable="false"></div>
+        </div>
+      </div>
+    </div>
+    <!-- ══════════ IT / GCC VERTICAL ══════════ -->
+    <div class="section" id="section-itgcc-gccs">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="gcc_title">Global Capability Centres</div><div class="sh-sub">Landed &amp; pipeline GCCs in Karnataka</div></div></div>
+      <div class="overview-stats" id="gcc-stats"></div>
+      <div id="tbl-gccs"></div>
+    </div>
+    <div class="section" id="section-itgcc-itbpm">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="itbpm_title">IT / ITeS / BPM</div><div class="sh-sub">Companies &amp; engagements</div></div></div>
+      <div id="tbl-itbpm"></div>
+    </div>
+    <div class="section" id="section-itgcc-gia">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="gia_title">Global Innovation Alliance (GIA)</div><div class="sh-sub">Partnerships &amp; programs</div></div></div>
+      <div id="tbl-gia"></div>
+    </div>
+    <div class="section" id="section-itgcc-avgc">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="avgc_title">AVGC</div><div class="sh-sub">Animation, VFX, Gaming &amp; Comics</div></div></div>
+      <div id="tbl-avgc"></div>
+    </div>
+    <div class="section" id="section-itgcc-coes">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="coe_title">Centres of Excellence</div><div class="sh-sub">CoEs across sectors</div></div></div>
+      <div id="tbl-coes"></div>
+    </div>
+    <div class="section" id="section-itgcc-policy">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="itpolicy_title">IT / GCC Policy Enablement</div><div class="sh-sub">Applications &amp; incentives</div></div></div>
+      <div id="tbl-itpolicy"></div>
+    </div>
+
+    <!-- ══════════ ESDM VERTICAL ══════════ -->
+    <div class="section" id="section-esdm-overview">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="esdmov_title">ESDM Overview</div><div class="sh-sub">Companies &amp; investment pipeline</div></div></div>
+      <div class="overview-stats" id="esdm-stats"></div>
+      <div id="tbl-esdm"></div>
+    </div>
+    <div class="section" id="section-esdm-policy">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="esdmpol_title">ESDM Policy Enablement</div><div class="sh-sub">Applications &amp; incentives</div></div></div>
+      <div id="tbl-esdmpolicy"></div>
+    </div>
+
+    <!-- ══════════ STARTUPS & INNOVATION VERTICAL ══════════ -->
+    <div class="section" id="section-su-registrations">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="sukar_title">Startup Karnataka Registrations</div><div class="sh-sub">Registrations, drives &amp; pipeline</div></div></div>
+      <div class="overview-stats" id="sukar-stats"></div>
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchSubTab('sukar','startups',this)">Startups</div>
+        <div class="tab" onclick="switchSubTab('sukar','drives',this)">Registration Drives</div>
+        <div class="tab" onclick="switchSubTab('sukar','pipeline',this)">Pipeline</div>
+      </div>
+      <div id="sukar-startups"><div id="tbl-su-startups"></div></div>
+      <div id="sukar-drives" style="display:none"><div id="tbl-su-drives"></div></div>
+      <div id="sukar-pipeline" style="display:none"><div id="tbl-su-pipeline"></div></div>
+    </div>
+    <div class="section" id="section-su-policy">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="supol_title">Startup Policy Enablement</div><div class="sh-sub">Applications &amp; incentives</div></div></div>
+      <div id="tbl-su-policy"></div>
+    </div>
+    <div class="section" id="section-su-kan">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="kan_title">Karnataka Acceleration Network (KAN)</div><div class="sh-sub">Cohort tracking by accelerator</div></div></div>
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchSubTab('kan','c1',this)">Cohort 1</div>
+        <div class="tab" onclick="switchSubTab('kan','c2',this)">Cohort 2 (Current)</div>
+      </div>
+      <div id="kan-c1"><div id="tbl-kan-c1"></div></div>
+      <div id="kan-c2" style="display:none"><div id="tbl-kan-c2"></div></div>
+    </div>
+    <div class="section" id="section-su-seedfund">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="seed_title">Cluster Seed Fund</div><div class="sh-sub">Fund details, LOIs &amp; progress</div></div></div>
+      <div class="overview-stats" id="seed-stats"></div>
+      <div id="tbl-seedfund"></div>
+    </div>
+    <div class="section" id="section-su-blue">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="blue_title">BLUE</div><div class="sh-sub">Past editions, 6th edition planning, investors &amp; pipeline</div></div></div>
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchSubTab('blue','editions',this)">Editions (1–5)</div>
+        <div class="tab" onclick="switchSubTab('blue','planning',this)">6th Ed. Planning</div>
+        <div class="tab" onclick="switchSubTab('blue','investors',this)">Investors</div>
+        <div class="tab" onclick="switchSubTab('blue','pipeline',this)">Startups / Pipeline</div>
+        <div class="tab" onclick="switchSubTab('blue','success',this)">Success Stories</div>
+      </div>
+      <div id="blue-editions"><div id="tbl-blue-editions"></div></div>
+      <div id="blue-planning" style="display:none"><div id="tbl-blue-planning"></div></div>
+      <div id="blue-investors" style="display:none"><div id="tbl-blue-investors"></div></div>
+      <div id="blue-pipeline" style="display:none"><div id="tbl-blue-pipeline"></div></div>
+      <div id="blue-success" style="display:none"><div id="tbl-blue-success"></div></div>
+    </div>
+    <div class="section" id="section-su-delegations">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="deleg_title">Delegations — Inbound</div><div class="sh-sub">Visiting delegations &amp; outcomes</div></div></div>
+      <div id="tbl-delegations"></div>
+    </div>
+    <div class="section" id="section-su-grounded">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="grounded_title">Startups Grounded</div><div class="sh-sub">Startups established on ground</div></div></div>
+      <div id="tbl-grounded"></div>
+    </div>
+    <div class="section" id="section-su-partnerevents">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="partev_title">Partner Events</div><div class="sh-sub">Ecosystem partner events</div></div></div>
+      <div id="tbl-partnerevents"></div>
+    </div>
+
+    <!-- ══════════ TALENT VERTICAL ══════════ -->
+    <div class="section" id="section-ta-nipuna">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="nipuna_title">Nipuna Karnataka</div><div class="sh-sub">Skilling program tracking</div></div></div>
+      <div class="overview-stats" id="nipuna-stats"></div>
+      <div id="tbl-nipuna"></div>
+    </div>
+    <div class="section" id="section-ta-super100">
+      <div class="section-head"><div><div class="sh-title editable-label" data-label="super100_title">Super 100 / IAAP</div><div class="sh-sub">Industry Academia Acceleration Program</div></div></div>
+      <div class="overview-stats" id="super100-stats"></div>
+      <div id="tbl-super100"></div>
+    </div>
+
+    <!-- ══════════ ADMIN CONSOLE ══════════ -->
+    <div class="section" id="section-admin">
+      <div class="section-head"><div><div class="sh-title">Admin Console</div><div class="sh-sub">Manage members, roles &amp; vertical access</div></div>
+        <button class="btn btn-primary" onclick="openMemberModal()">+ Add Member</button></div>
+      <div id="admin-members"></div>
+    </div>
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ════════ SUB-PAGE OVERLAY (drill-down from stat cards) ════════ -->
+<div class="sub-overlay" id="sub-generic">
+  <div class="sub-topbar">
+    <button class="btn btn-sm" onclick="closeSubPage('sub-generic')">← Back</button>
+    <div class="sub-title editable-label" id="sub-title" data-label="">Details</div>
+    <div class="topbar-right">
+      <label class="btn btn-sm btn-gold upload-btn edit-only">📥 Import CSV<input type="file" accept=".csv" onchange="handleCSVImport(event)"></label>
+      <button class="btn btn-sm" onclick="exportCurrentTableCSV()">⬇ CSV</button>
+      <button class="btn btn-sm btn-primary edit-only" onclick="openRecordModal(SUB_STATE.type,null)">+ Add</button>
+    </div>
+  </div>
+  <div class="sub-body">
+    <div class="overview-stats" id="sub-stats" style="margin-bottom:18px"></div>
+    <div id="sub-table"></div>
+  </div>
+</div>
+
+<!-- ════════ GENERIC RECORD MODAL (add/edit any table row) ════════ -->
+<div class="modal-overlay" id="modal-record">
+  <div class="modal">
+    <div class="modal-title" id="record-modal-title">Add Record</div>
+    <div id="record-modal-form"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-record')">Cancel</button><button class="btn btn-primary" onclick="saveRecord()">Save</button></div>
+  </div>
+</div>
+
+<!-- ════════ GENERIC DETAIL DIALOG (view full details) ════════ -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-title" id="detail-modal-title">Details</div>
+    <div id="detail-modal-body"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-detail')">Close</button><button class="btn btn-primary edit-only" id="detail-edit-btn">Edit</button></div>
+  </div>
+</div>
+
+<!-- ════════ MEMBER MODAL (admin) ════════ -->
+<div class="modal-overlay" id="modal-member">
+  <div class="modal">
+    <div class="modal-title">👤 Member</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Name</label><input class="form-input" id="mb-name"></div><div class="form-group"><label class="form-label">Email</label><input class="form-input" id="mb-email" placeholder="name@kdem.in"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Role</label><select class="form-select" id="mb-role"><option value="admin">Admin</option><option value="editor">Editor</option><option value="viewer">Viewer</option></select></div><div class="form-group"><label class="form-label">Title</label><input class="form-input" id="mb-title" placeholder="e.g. Head — Mysuru"></div></div>
+    <div class="form-group"><label class="form-label">Cluster scope (BB) — optional</label><select class="form-select" id="mb-cluster"><option value="">All / None</option></select></div>
+    <div class="form-group"><label class="form-label">Vertical Edit Access</label><div class="access-grid" id="mb-access"></div></div>
+    <div class="form-group" id="mb-pass-wrap"><label class="form-label">Temp Password (new members only)</label><input class="form-input" id="mb-pass" type="text" placeholder="Set an initial password"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-member')">Cancel</button><button class="btn btn-primary" onclick="saveMember()">Save</button></div>
+  </div>
+</div>
+
+<!-- ════════ EVENT / ACTIVITY / CLUSTER-EVENT MODALS ════════ -->
+<div class="modal-overlay" id="modal-event">
+  <div class="modal">
+    <div class="modal-title">📅 Event / Meeting</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Event Name</label><input class="form-input" id="ev-name"></div><div class="form-group"><label class="form-label">Type</label><select class="form-select" id="ev-type"><option>Roadshow</option><option>Forum</option><option>Meeting</option><option>Site Visit</option><option>MoU Signing</option><option>Workshop</option><option>Other</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="ev-date"></div><div class="form-group"><label class="form-label">Cluster</label><select class="form-select" id="ev-cluster"></select></div></div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="ev-notes"></textarea></div>
+    <input type="hidden" id="ev-id">
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-event')">Cancel</button><button class="btn btn-primary" onclick="saveEvent()">Save</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-activity">
+  <div class="modal">
+    <div class="modal-title">◎ Log Activity</div>
+    <div class="form-group"><label class="form-label">Title</label><input class="form-input" id="act-title"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Type</label><select class="form-select" id="act-type"><option>Meeting</option><option>Site Visit</option><option>Call</option><option>Event</option><option>MoU Signing</option><option>Policy Update</option><option>Other</option></select></div><div class="form-group"><label class="form-label">Cluster</label><select class="form-select" id="act-cluster"></select></div></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="act-desc"></textarea></div>
+    <input type="hidden" id="act-id">
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-activity')">Cancel</button><button class="btn btn-primary" onclick="saveActivity()">Save</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cluster-event">
+  <div class="modal">
+    <div class="modal-title">◉ Cluster Event</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Event Name</label><input class="form-input" id="ce-name"></div><div class="form-group"><label class="form-label">Cluster</label><select class="form-select" id="ce-cluster"></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Date</label><input class="form-input" id="ce-date" placeholder="e.g. 22-23 July 2026"></div><div class="form-group"><label class="form-label">Venue</label><input class="form-input" id="ce-venue"></div></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="ce-desc"></textarea></div>
+    <input type="hidden" id="ce-id">
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-cluster-event')">Cancel</button><button class="btn btn-primary" onclick="saveClusterEvent()">Save</button></div>
+  </div>
+</div>
+
+<!-- Cluster Event sub-item (agenda/speaker/task) -->
+<div class="modal-overlay" id="modal-ce-item">
+  <div class="modal">
+    <div class="modal-title" id="ce-item-title">Add Item</div>
+    <div id="ce-item-form"></div>
+    <input type="hidden" id="ce-item-id">
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-ce-item')">Cancel</button><button class="btn btn-primary" onclick="saveCEItem()">Save</button></div>
+  </div>
+</div>
+
+<!-- NRI event -->
+<div class="modal-overlay" id="modal-nri-event">
+  <div class="modal">
+    <div class="modal-title">◉ Forum Event</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Event Name</label><input class="form-input" id="nev-name"></div><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="nev-date"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Location</label><input class="form-input" id="nev-location"></div><div class="form-group"><label class="form-label">Expected Attendees</label><input class="form-input" type="number" id="nev-attendees"></div></div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="nev-notes"></textarea></div>
+    <input type="hidden" id="nev-id">
+    <div class="modal-actions"><button class="btn" onclick="closeModal('modal-nri-event')">Cancel</button><button class="btn btn-primary" onclick="saveNRIEvent()">Save</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   KDEM OPS CENTER — single-file app
+   Backend: Supabase. Auth: Supabase Auth (email/password).
+   Everyone can VIEW everything; EDIT is gated by role + vertical access.
+   ══════════════════════════════════════════════════════════════════ */
+
+const SUPABASE_URL = "https://qyvsazaylmtycancvwas.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wZkPY5fAqF1yhl7ro1UFhw_Ir4n6pPk";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ── Clusters (Bengaluru added) ── */
+const CL = { bengaluru:'Bengaluru', mysuru:'Mysuru', mangaluru:'Mangaluru', hdb:'Hubli-Dharwad-Belagavi', kalaburagi:'Kalaburagi', tumakuru:'Tumakuru', shivamogga:'Shivamogga', datacentres:'Data Centres', all:'All Clusters' };
+const CLUSTER_KEYS = ['bengaluru','mysuru','mangaluru','hdb','kalaburagi','tumakuru','shivamogga'];
+const CLCOLOR = { bengaluru:'blue', mysuru:'purple', mangaluru:'teal', hdb:'gold', kalaburagi:'orange', tumakuru:'green', shivamogga:'red', datacentres:'teal', all:'gray' };
+
+const VERTICALS = {
+  itgcc:   { name:'IT / ITeS / GCC', icon:'▤', desc:'GCCs, IT/BPM, GIA, AVGC, CoEs' },
+  esdm:    { name:'ESDM', icon:'◈', desc:'Electronics System Design & Manufacturing' },
+  startups:{ name:'Startups & Innovation', icon:'✦', desc:'Startup KA, KAN, BLUE, seed fund' },
+  bb:      { name:'Beyond Bengaluru', icon:'⬢', desc:'6 clusters · companies · investments' },
+  talent:  { name:'Talent Accelerator', icon:'◎', desc:'Nipuna · Super 100 / IAAP' }
+};
+
+/* ── CURRENT USER ── */
+let ME = null; // {id,email,name,title,role,cluster,access:[verticals]}
+
+function canEditVertical(vKey){
+  if(!ME) return false;
+  if(ME.role==='viewer') return false;
+  if(ME.role==='admin') return true;
+  return (ME.access||[]).includes(vKey);
+}
+// generic "can edit this section" — sections carry a vertical tag
+function canEdit(){ return CUR_VERTICAL ? canEditVertical(CUR_VERTICAL) : (ME && ME.role!=='viewer'); }
+let CUR_VERTICAL = 'bb';
+
+function applyEditMode(){
+  const app = document.getElementById('app');
+  if(canEdit()) app.classList.add('can-edit'); else app.classList.remove('can-edit');
+}
+
+/* ════════ SCHEMA: drives generic tables, modals, detail dialogs, CSV ════════
+   Each table: { table, label, vertical, columns:[{key,label,type,options?,inDetailOnly?}], stats?:fn }
+   type: text | number | textarea | select | date | bool
+   Columns flagged inDetailOnly show only in the detail dialog, not the table. */
+const SCHEMAS = {
+  companies: { table:'companies', label:'Companies', vertical:'bb', cluster:true,
+    columns:[
+      {key:'name',label:'Company',type:'text'},
+      {key:'sector',label:'Sector',type:'select',options:['IT / ITeS','GCC','Manufacturing','Logistics','Agritech','Fintech','Healthcare','Data Centre','ESDM','Startup','Other']},
+      {key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},
+      {key:'stage',label:'Stage',type:'select',options:['prospect','engaged','committed']},
+      {key:'investment',label:'Investment (₹Cr)',type:'number'},
+      {key:'jobs',label:'Jobs',type:'number'},
+      {key:'contact',label:'Contact',type:'text',inDetailOnly:true},
+      {key:'email',label:'Email',type:'text',inDetailOnly:true},
+      {key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}
+    ]},
+  startups: { table:'startups', label:'Startups', vertical:'startups', cluster:true,
+    columns:[
+      {key:'name',label:'Startup',type:'text'},
+      {key:'sector',label:'Sector',type:'select',options:['Agritech','Fintech','Healthtech','ESDM','SaaS','Logistics','Edtech','CleanTech','Other']},
+      {key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},
+      {key:'stage',label:'Stage',type:'select',options:['Ideation','Prototype','Revenue','Scaling']},
+      {key:'founder',label:'Founder',type:'text'},
+      {key:'funding',label:'Funding (₹L)',type:'number'},
+      {key:'dpiit',label:'DPIIT Reg.',type:'text',inDetailOnly:true},
+      {key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}
+    ]},
+  datacentres: { table:'datacentres', label:'Data Centres', vertical:'bb', cluster:true,
+    columns:[
+      {key:'name',label:'Data Centre',type:'text'},
+      {key:'operator',label:'Operator',type:'text'},
+      {key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},
+      {key:'status',label:'Status',type:'select',options:['prospect','planning','construction','operational']},
+      {key:'mw',label:'Capacity (MW)',type:'number'},
+      {key:'investment',label:'Investment (₹Cr)',type:'number'},
+      {key:'land',label:'Land (acres)',type:'number',inDetailOnly:true},
+      {key:'golive',label:'Go-Live',type:'date',inDetailOnly:true},
+      {key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}
+    ]},
+  esdm: { table:'esdm', label:'ESDM Units', vertical:'esdm', cluster:true,
+    columns:[
+      {key:'name',label:'Unit / Initiative',type:'text'},
+      {key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},
+      {key:'type',label:'Type',type:'select',options:['EMC','PCB','Semiconductor','IoT','Component','Other']},
+      {key:'investment',label:'Investment (₹Cr)',type:'number'},
+      {key:'jobs',label:'Jobs',type:'number'},
+      {key:'status',label:'Status',type:'select',options:['prospect','planning','construction','operational']},
+      {key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}
+    ]},
+  ecosystem: { table:'ecosystem', label:'Innovation Ecosystem', vertical:'bb', cluster:true,
+    columns:[
+      {key:'name',label:'Center / Initiative',type:'text'},
+      {key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},
+      {key:'eco_type',label:'Type',type:'select',options:['CoE','Incubator/TBI','Accelerator (KAN)','NAIN/Academic']},
+      {key:'sector',label:'Primary Sector',type:'text'},
+      {key:'funding',label:'Funding Status',type:'text'},
+      {key:'status',label:'Status',type:'select',options:['active','planning','paused']},
+      {key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}
+    ]},
+  nri: { table:'nri', label:'NRI Members', vertical:'bb', cluster:true,
+    columns:[
+      {key:'name',label:'Name',type:'text'},
+      {key:'country',label:'Country',type:'text'},
+      {key:'org',label:'Organisation',type:'text'},
+      {key:'interest',label:'Interest',type:'text'},
+      {key:'commit',label:'Commit (₹Cr)',type:'number'},
+      {key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},
+      {key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}
+    ]},
+  contacts: { table:'contacts', label:'Contacts', vertical:'bb', cluster:true,
+    columns:[
+      {key:'name',label:'Name',type:'text'},
+      {key:'org',label:'Organisation',type:'text'},
+      {key:'role',label:'Role',type:'text'},
+      {key:'phone',label:'Phone',type:'text'},
+      {key:'email',label:'Email',type:'text'},
+      {key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},
+      {key:'ctype',label:'Type',type:'select',options:['Government','Industry','Investor','Academic','Startup','Other']}
+    ]},
+  policy: { table:'policy', label:'Policy Applications', vertical:'bb', cluster:true,
+    columns:[
+      {key:'company',label:'Company',type:'text'},
+      {key:'contact',label:'Contact',type:'text'},
+      {key:'policy',label:'Policy',type:'select',options:['Karnataka IT/ITeS Policy 2024','Karnataka Startup Policy 2022','Karnataka GCC Policy 2024','KIADB Land Allotment','ESDM Policy','Other']},
+      {key:'kits',label:'KITS Registered',type:'select',options:['Y','N']},
+      {key:'date_registered',label:'Date Registered',type:'date'},
+      {key:'date_applied',label:'Date Applied',type:'date'},
+      {key:'status',label:'Status',type:'select',options:['Not Started','In Review','Approved','Rejected','Disbursed']},
+      {key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS,inDetailOnly:true},
+      {key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}
+    ]},
+  reminders: { table:'reminders', label:'Reminders', vertical:'bb',
+    columns:[
+      {key:'title',label:'Reminder',type:'text'},
+      {key:'due_date',label:'Due',type:'date'},
+      {key:'priority',label:'Priority',type:'select',options:['high','medium','low']},
+      {key:'done',label:'Done',type:'bool'},
+      {key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}
+    ]},
+  followups: { table:'followups', label:'Follow-ups', vertical:'bb',
+    columns:[
+      {key:'name',label:'Contact',type:'text'},
+      {key:'company',label:'Company',type:'text'},
+      {key:'topic',label:'Topic',type:'text'},
+      {key:'due_date',label:'Due',type:'date'},
+      {key:'channel',label:'Channel',type:'select',options:['Email','Call','WhatsApp','Meeting','Other']},
+      {key:'status',label:'Status',type:'select',options:['Pending','Done']}
+    ]},
+  notes: { table:'notes', label:'Notes', vertical:'bb',
+    columns:[
+      {key:'title',label:'Title',type:'text'},
+      {key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},
+      {key:'content',label:'Content',type:'textarea'}
+    ]},
+  /* ── Vertical-specific tables (same engine; extend freely) ── */
+  gccs: { table:'gccs', label:'GCCs', vertical:'itgcc',
+    columns:[
+      {key:'name',label:'GCC',type:'text'},
+      {key:'parent',label:'Parent Co.',type:'text'},
+      {key:'status',label:'Status',type:'select',options:['landed','pipeline']},
+      {key:'headcount',label:'Headcount',type:'number'},
+      {key:'location',label:'Location',type:'text'},
+      {key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}
+    ]},
+  itbpm: { table:'itbpm', label:'IT / BPM', vertical:'itgcc',
+    columns:[{key:'name',label:'Company',type:'text'},{key:'segment',label:'Segment',type:'select',options:['IT','ITeS','BPM']},{key:'headcount',label:'Headcount',type:'number'},{key:'location',label:'Location',type:'text'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  gia: { table:'gia', label:'GIA', vertical:'itgcc',
+    columns:[{key:'name',label:'Partner / Program',type:'text'},{key:'partner_country',label:'Country',type:'text'},{key:'focus',label:'Focus',type:'text'},{key:'status',label:'Status',type:'select',options:['active','planning','closed']},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  avgc: { table:'avgc', label:'AVGC', vertical:'itgcc',
+    columns:[{key:'name',label:'Company / Studio',type:'text'},{key:'segment',label:'Segment',type:'select',options:['Animation','VFX','Gaming','Comics','XR']},{key:'headcount',label:'Headcount',type:'number'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  coes: { table:'coes', label:'CoEs', vertical:'itgcc',
+    columns:[{key:'name',label:'CoE',type:'text'},{key:'domain',label:'Domain',type:'text'},{key:'partner',label:'Anchor Partner',type:'text'},{key:'status',label:'Status',type:'select',options:['active','planning']},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  itpolicy: { table:'itpolicy', label:'IT/GCC Policy', vertical:'itgcc',
+    columns:[{key:'company',label:'Company',type:'text'},{key:'policy',label:'Policy',type:'text'},{key:'status',label:'Status',type:'select',options:['Not Started','In Review','Approved','Disbursed']},{key:'date_applied',label:'Applied',type:'date'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  esdmpolicy: { table:'esdmpolicy', label:'ESDM Policy', vertical:'esdm',
+    columns:[{key:'company',label:'Company',type:'text'},{key:'policy',label:'Policy',type:'text'},{key:'status',label:'Status',type:'select',options:['Not Started','In Review','Approved','Disbursed']},{key:'date_applied',label:'Applied',type:'date'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  su_startups: { table:'su_startups', label:'Registered Startups', vertical:'startups', cluster:true,
+    columns:[{key:'name',label:'Startup',type:'text'},{key:'sector',label:'Sector',type:'text'},{key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},{key:'dpiit',label:'DPIIT No.',type:'text'},{key:'reg_date',label:'Reg. Date',type:'date'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  su_drives: { table:'su_drives', label:'Registration Drives', vertical:'startups', cluster:true,
+    columns:[{key:'name',label:'Drive',type:'text'},{key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},{key:'date',label:'Date',type:'date'},{key:'registrations',label:'Registrations',type:'number'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  su_pipeline: { table:'su_pipeline', label:'Pipeline', vertical:'startups', cluster:true,
+    columns:[{key:'name',label:'Startup',type:'text'},{key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},{key:'stage',label:'Stage',type:'text'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  su_policy: { table:'su_policy', label:'Startup Policy', vertical:'startups',
+    columns:[{key:'company',label:'Startup',type:'text'},{key:'policy',label:'Policy',type:'text'},{key:'status',label:'Status',type:'select',options:['Not Started','In Review','Approved','Disbursed']},{key:'date_applied',label:'Applied',type:'date'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  kan_c1: { table:'kan_c1', label:'KAN Cohort 1', vertical:'startups',
+    columns:[{key:'name',label:'Startup',type:'text'},{key:'accelerator',label:'Accelerator',type:'text'},{key:'sector',label:'Sector',type:'text'},{key:'status',label:'Status',type:'text'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  kan_c2: { table:'kan_c2', label:'KAN Cohort 2', vertical:'startups',
+    columns:[{key:'name',label:'Startup',type:'text'},{key:'accelerator',label:'Accelerator',type:'text'},{key:'sector',label:'Sector',type:'text'},{key:'status',label:'Status',type:'text'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  seedfund: { table:'seedfund', label:'Cluster Seed Fund', vertical:'startups', cluster:true,
+    columns:[{key:'name',label:'Startup / LOI',type:'text'},{key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},{key:'amount',label:'Amount (₹L)',type:'number'},{key:'status',label:'Status',type:'select',options:['LOI Received','Approved','Disbursed','Rejected']},{key:'progress',label:'Progress',type:'text',inDetailOnly:true},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  blue_editions: { table:'blue_editions', label:'BLUE Editions', vertical:'startups',
+    columns:[{key:'edition',label:'Edition',type:'text'},{key:'year',label:'Year',type:'number'},{key:'startups',label:'Startups',type:'number'},{key:'investors',label:'Investors',type:'number'},{key:'highlights',label:'Highlights',type:'textarea',inDetailOnly:true}]},
+  blue_planning: { table:'blue_planning', label:'6th Edition Planning', vertical:'startups',
+    columns:[{key:'item',label:'Item',type:'text'},{key:'owner',label:'Owner',type:'text'},{key:'due',label:'Due',type:'date'},{key:'status',label:'Status',type:'select',options:['todo','inprogress','done']},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  blue_investors: { table:'blue_investors', label:'BLUE Investors', vertical:'startups',
+    columns:[{key:'name',label:'Investor',type:'text'},{key:'type',label:'Type',type:'text'},{key:'ticket',label:'Ticket Size',type:'text'},{key:'status',label:'Status',type:'text'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  blue_pipeline: { table:'blue_pipeline', label:'BLUE Startups / Pipeline', vertical:'startups',
+    columns:[{key:'name',label:'Startup',type:'text'},{key:'sector',label:'Sector',type:'text'},{key:'stage',label:'Stage',type:'text'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  blue_success: { table:'blue_success', label:'Success Stories', vertical:'startups',
+    columns:[{key:'name',label:'Startup',type:'text'},{key:'story',label:'Story',type:'textarea'},{key:'metric',label:'Key Metric',type:'text'}]},
+  delegations: { table:'delegations', label:'Inbound Delegations', vertical:'startups',
+    columns:[{key:'name',label:'Delegation',type:'text'},{key:'country',label:'Country',type:'text'},{key:'date',label:'Date',type:'date'},{key:'size',label:'Size',type:'number'},{key:'outcome',label:'Outcome',type:'textarea',inDetailOnly:true}]},
+  grounded: { table:'grounded', label:'Startups Grounded', vertical:'startups', cluster:true,
+    columns:[{key:'name',label:'Startup',type:'text'},{key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},{key:'sector',label:'Sector',type:'text'},{key:'jobs',label:'Jobs',type:'number'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  partnerevents: { table:'partnerevents', label:'Partner Events', vertical:'startups',
+    columns:[{key:'name',label:'Event',type:'text'},{key:'partner',label:'Partner',type:'text'},{key:'date',label:'Date',type:'date'},{key:'location',label:'Location',type:'text'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  nipuna: { table:'nipuna', label:'Nipuna', vertical:'talent', cluster:true,
+    columns:[{key:'program',label:'Program / Batch',type:'text'},{key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},{key:'partner',label:'Training Partner',type:'text'},{key:'enrolled',label:'Enrolled',type:'number'},{key:'placed',label:'Placed',type:'number'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  super100: { table:'super100', label:'Super 100 / IAAP', vertical:'talent',
+    columns:[{key:'name',label:'Candidate / Cohort',type:'text'},{key:'institution',label:'Institution',type:'text'},{key:'company',label:'Host Company',type:'text'},{key:'status',label:'Status',type:'text'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  awareness: { table:'awareness', label:'Incentives Awareness Drive', vertical:'bb', cluster:true,
+    columns:[{key:'activity',label:'Activity',type:'text'},{key:'cluster',label:'Cluster',type:'select',options:CLUSTER_KEYS},{key:'date',label:'Date',type:'date'},{key:'reach',label:'Reach',type:'number'},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]},
+  policypipeline: { table:'policypipeline', label:'Strategy & Pipeline', vertical:'bb',
+    columns:[{key:'item',label:'Item',type:'text'},{key:'category',label:'Category',type:'select',options:['Communications','NRI','Innovation','Other']},{key:'owner',label:'Owner',type:'text'},{key:'status',label:'Status',type:'select',options:['todo','inprogress','done']},{key:'notes',label:'Notes',type:'textarea',inDetailOnly:true}]}
+};
+
+/* in-memory cache of each table's rows */
+const DATA = {}; // DATA[tableKey] = [rows]
+/* ════════ HELPERS ════════ */
+function v(id){const el=document.getElementById(id);return el?(el.value||'').trim():''}
+function setV(id,val){const el=document.getElementById(id);if(el)el.value=(val==null?'':val);}
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function cap(s){return s?s[0].toUpperCase()+s.slice(1):''}
+function initials(n){return(n||'').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'··'}
+function fmtDate(d){if(!d)return'—';try{return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}catch{return d}}
+function clusterName(k){return CL[k]||k||'—'}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);}
+function tagFor(val,kind){
+  const map={committed:'green',engaged:'gold',prospect:'gray',operational:'green',construction:'blue',planning:'gold',
+    Approved:'green',Disbursed:'green','In Review':'gold','Not Started':'gray',Rejected:'red',Pending:'gold',Done:'green',
+    done:'green',inprogress:'blue',todo:'gray',high:'red',medium:'gold',low:'green',active:'green',landed:'green',pipeline:'gold',
+    Y:'green',N:'gray','LOI Received':'gold'};
+  const c=map[val]||'gray';return `<span class="tag tag-${c}">${esc(val)}</span>`;
+}
+
+/* ════════ DATA LAYER ════════ */
+async function loadTable(key){
+  const sc=SCHEMAS[key]; if(!sc) return [];
+  const {data,error}=await sb.from(sc.table).select('*').order('id',{ascending:false});
+  if(error){console.warn('load '+key,error.message);DATA[key]=DATA[key]||[];return DATA[key];}
+  DATA[key]=data||[];return DATA[key];
+}
+async function insertRow(key,row){
+  const sc=SCHEMAS[key];
+  const {data,error}=await sb.from(sc.table).insert([row]).select();
+  if(error){toast('Save failed: '+error.message);return null;}
+  return data&&data[0];
+}
+async function updateRow(key,id,row){
+  const sc=SCHEMAS[key];
+  const {error}=await sb.from(sc.table).update(row).eq('id',id);
+  if(error){toast('Update failed: '+error.message);return false;}
+  return true;
+}
+async function deleteRow(key,id){
+  const sc=SCHEMAS[key];
+  const {error}=await sb.from(sc.table).delete().eq('id',id);
+  if(error){toast('Delete failed: '+error.message);return false;}
+  return true;
+}
+
+/* ════════ GENERIC TABLE RENDERER ════════
+   renderTable(containerId, schemaKey, {filter, rows, showSelect, showCluster, statsEl})
+   Adds a toolbar (import CSV / export CSV / +Add) when user can edit. */
+const TABLE_REG = {}; // containerId -> {key, opts, selected:Set}
+
+function renderTable(containerId, key, opts={}){
+  const el=document.getElementById(containerId); if(!el)return;
+  const sc=SCHEMAS[key];
+  const rows=(opts.rows||DATA[key]||[]).filter(opts.filter||(()=>true));
+  const cols=sc.columns.filter(c=>!c.inDetailOnly);
+  const editable=canEditVertical(sc.vertical);
+  TABLE_REG[containerId]={key,opts,selected:new Set()};
+
+  let toolbar='';
+  if(opts.toolbar!==false){
+    toolbar=`<div class="tbl-toolbar">
+      ${opts.title?`<div class="sh-title editable-label" ${opts.titleLabel?`data-label="${opts.titleLabel}"`:''} style="font-size:14px">${esc(opts.title)}</div>`:''}
+      <div class="spacer"></div>
+      ${editable?`<label class="btn btn-sm btn-gold upload-btn">📥 Import CSV/Excel<input type="file" accept=".csv,.xlsx,.xls" onchange="importToTable('${containerId}',event)"></label>`:''}
+      <button class="btn btn-sm" onclick="exportTableCSV('${containerId}')">⬇ CSV</button>
+      <button class="btn btn-sm" onclick="exportTableXLSX('${containerId}')">⬇ Excel</button>
+      ${editable?`<button class="btn btn-sm danger-hover icon-btn" title="Delete selected" onclick="deleteSelected('${containerId}')">🗑</button>`:''}
+      ${editable?`<button class="btn btn-sm btn-primary" onclick="openRecordModal('${key}',null)">+ Add</button>`:''}
+    </div>`;
+  }
+
+  let head='<tr>';
+  if(editable) head+='<th style="width:34px"><input type="checkbox" class="sel-chk" onchange="toggleSelectAll(\''+containerId+'\',this.checked)"></th>';
+  head+='<th style="width:46px">#</th>';
+  cols.forEach(c=>head+=`<th>${esc(c.label)}</th>`);
+  head+='<th style="width:110px;text-align:right">Actions</th></tr>';
+
+  let body='';
+  if(!rows.length){
+    body=`<tr><td colspan="${cols.length+3}" style="text-align:center;color:var(--text3);padding:28px">No records yet.</td></tr>`;
+  } else {
+    rows.forEach((r,i)=>{
+      body+='<tr>';
+      if(editable) body+=`<td><input type="checkbox" class="sel-chk" data-id="${r.id}" onchange="toggleSelect('${containerId}',${r.id},this.checked)"></td>`;
+      body+=`<td style="color:var(--text3)">${i+1}</td>`;
+      cols.forEach(c=>{
+        let val=r[c.key];
+        let disp;
+        if(c.type==='bool') disp=val?'✓':'—';
+        else if(c.key==='cluster') disp=clusterName(val);
+        else if(['stage','status','priority','kits','eco_type'].includes(c.key)&&val) disp=tagFor(val);
+        else if(c.type==='date') disp=val?fmtDate(val):'—';
+        else disp=esc(val!=null&&val!==''?val:'—');
+        body+=`<td>${disp}</td>`;
+      });
+      body+=`<td><div class="row-actions" style="justify-content:flex-end">
+        <button class="icon-btn" title="View" onclick="openDetail('${key}',${r.id})">👁</button>
+        ${editable?`<button class="icon-btn" title="Edit" onclick="openRecordModal('${key}',${r.id})">✎</button>`:''}
+        ${editable?`<button class="icon-btn danger" title="Delete" onclick="confirmDelete('${key}',${r.id},'${containerId}')">🗑</button>`:''}
+      </div></td>`;
+      body+='</tr>';
+    });
+  }
+
+  el.innerHTML=`${toolbar}<div class="panel"><div style="overflow-x:auto"><table class="data-table"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
+  bindEditableLabels(el);
+}
+
+function toggleSelect(cid,id,on){const r=TABLE_REG[cid];on?r.selected.add(id):r.selected.delete(id);}
+function toggleSelectAll(cid,on){const r=TABLE_REG[cid];const el=document.getElementById(cid);el.querySelectorAll('.sel-chk[data-id]').forEach(c=>{c.checked=on;const id=+c.dataset.id;on?r.selected.add(id):r.selected.delete(id);});}
+async function deleteSelected(cid){
+  const r=TABLE_REG[cid]; if(!r.selected.size)return toast('Select rows first');
+  if(!confirm(`Delete ${r.selected.size} selected record(s)?`))return;
+  for(const id of r.selected){await deleteRow(r.key,id);}
+  await loadTable(r.key); renderTable(cid,r.key,r.opts); toast('Deleted');
+}
+async function confirmDelete(key,id,cid){
+  if(!confirm('Delete this record?'))return;
+  if(await deleteRow(key,id)){await loadTable(key);if(cid)renderTable(cid,key,TABLE_REG[cid].opts);toast('Deleted');refreshActiveSection();}
+}
+
+/* ════════ RECORD MODAL (add / edit) ════════ */
+let RECORD_CTX={key:null,id:null,onSave:null};
+function openRecordModal(key,id,onSave){
+  const sc=SCHEMAS[key]; RECORD_CTX={key,id,onSave};
+  const row=id?(DATA[key]||[]).find(r=>r.id===id)||{}:{};
+  document.getElementById('record-modal-title').textContent=(id?'Edit ':'Add ')+sc.label.replace(/s$/,'');
+  const f=document.getElementById('record-modal-form');
+  let html='';const cols=sc.columns;
+  for(let i=0;i<cols.length;i++){
+    const c=cols[i];
+    const field=fieldHTML(c,row[c.key]);
+    if(c.type==='textarea'){html+=`<div class="form-group">${field}</div>`;}
+    else{
+      // pair into rows of 2
+      if(i+1<cols.length&&cols[i+1].type!=='textarea'){
+        html+=`<div class="form-row"><div class="form-group">${field}</div><div class="form-group">${fieldHTML(cols[i+1],row[cols[i+1].key])}</div></div>`;i++;
+      } else {html+=`<div class="form-group">${field}</div>`;}
+    }
+  }
+  f.innerHTML=html; openModal('modal-record');
+}
+function fieldHTML(c,val){
+  const id='rec-'+c.key;const lab=`<label class="form-label">${esc(c.label)}</label>`;
+  if(c.type==='select'){
+    const opts=(c.options||[]).map(o=>`<option value="${esc(o)}" ${String(val)===String(o)?'selected':''}>${esc(c.key==='cluster'?clusterName(o):o)}</option>`).join('');
+    return `${lab}<select class="form-select" id="${id}"><option value="">—</option>${opts}</select>`;
+  }
+  if(c.type==='textarea') return `${lab}<textarea class="form-textarea" id="${id}">${esc(val||'')}</textarea>`;
+  if(c.type==='bool') return `${lab}<select class="form-select" id="${id}"><option value="false" ${!val?'selected':''}>No</option><option value="true" ${val?'selected':''}>Yes</option></select>`;
+  const t=c.type==='number'?'number':(c.type==='date'?'date':'text');
+  return `${lab}<input class="form-input" type="${t}" id="${id}" value="${esc(val!=null?val:'')}">`;
+}
+async function saveRecord(){
+  const {key,id,onSave}=RECORD_CTX;const sc=SCHEMAS[key];const row={};
+  sc.columns.forEach(c=>{
+    let val=v('rec-'+c.key);
+    if(c.type==='number') val=val===''?null:parseFloat(val);
+    else if(c.type==='bool') val=val==='true';
+    else if(val==='') val=null;
+    row[c.key]=val;
+  });
+  if(!row[sc.columns[0].key]) return toast(sc.columns[0].label+' required');
+  let ok;
+  if(id){ok=await updateRow(key,id,row);}else{ok=!!(await insertRow(key,row));}
+  if(ok){await loadTable(key);closeModal('modal-record');toast('Saved');if(onSave)onSave();refreshActiveSection();}
+}
+
+/* ════════ DETAIL DIALOG ════════ */
+function openDetail(key,id){
+  const sc=SCHEMAS[key];const r=(DATA[key]||[]).find(x=>x.id===id);if(!r)return;
+  document.getElementById('detail-modal-title').textContent=r[sc.columns[0].key]||sc.label;
+  let html='<div class="detail-grid">';
+  sc.columns.forEach(c=>{
+    let val=r[c.key];
+    if(c.key==='cluster')val=clusterName(val);
+    else if(c.type==='date')val=val?fmtDate(val):'—';
+    else if(c.type==='bool')val=val?'Yes':'No';
+    const full=c.type==='textarea'?' full':'';
+    html+=`<div class="detail-item${full}"><div class="dl">${esc(c.label)}</div><div class="dv">${esc(val!=null&&val!==''?val:'—')}</div></div>`;
+  });
+  html+='</div>';
+  document.getElementById('detail-modal-body').innerHTML=html;
+  const eb=document.getElementById('detail-edit-btn');
+  eb.style.display=canEditVertical(sc.vertical)?'inline-flex':'none';
+  eb.onclick=()=>{closeModal('modal-detail');openRecordModal(key,id);};
+  openModal('modal-detail');
+}
+
+/* ════════ CSV / EXCEL IMPORT-EXPORT ════════ */
+function tableExportRows(cid){
+  const r=TABLE_REG[cid];const sc=SCHEMAS[r.key];
+  const rows=(r.opts.rows||DATA[r.key]||[]).filter(r.opts.filter||(()=>true));
+  const sel=r.selected.size?rows.filter(x=>r.selected.has(x.id)):rows;
+  const cols=sc.columns;
+  return sel.map(row=>{const o={};cols.forEach(c=>o[c.label]=row[c.key]);return o;});
+}
+function exportTableCSV(cid){
+  const data=tableExportRows(cid);if(!data.length)return toast('Nothing to export');
+  const ws=XLSX.utils.json_to_sheet(data);const csv=XLSX.utils.sheet_to_csv(ws);
+  downloadBlob(csv,(SCHEMAS[TABLE_REG[cid].key].label)+'.csv','text/csv');
+}
+function exportTableXLSX(cid){
+  const data=tableExportRows(cid);if(!data.length)return toast('Nothing to export');
+  const ws=XLSX.utils.json_to_sheet(data);const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Sheet1');XLSX.writeFile(wb,(SCHEMAS[TABLE_REG[cid].key].label)+'.xlsx');
+}
+async function importToTable(cid,evt){
+  const file=evt.target.files[0];if(!file)return;const r=TABLE_REG[cid];const sc=SCHEMAS[r.key];
+  const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});
+  const ws=wb.Sheets[wb.SheetNames[0]];const json=XLSX.utils.sheet_to_json(ws,{defval:null});
+  if(!json.length)return toast('Empty file');
+  // map by column label (case-insensitive) or key
+  const byLabel={};sc.columns.forEach(c=>{byLabel[c.label.toLowerCase()]=c;byLabel[c.key.toLowerCase()]=c;});
+  const rows=json.map(j=>{const o={};Object.keys(j).forEach(k=>{const c=byLabel[String(k).toLowerCase().trim()];if(c){let val=j[k];if(c.type==='number')val=val===''||val==null?null:parseFloat(val);if(c.type==='bool')val=(val===true||val==='true'||val==='Yes'||val==='Y');o[c.key]=val;}});return o;}).filter(o=>o[sc.columns[0].key]);
+  if(!rows.length)return toast('No matching columns found');
+  const {error}=await sb.from(sc.table).insert(rows);
+  if(error)return toast('Import failed: '+error.message);
+  await loadTable(r.key);renderTable(cid,r.key,r.opts);toast(`Imported ${rows.length} rows`);evt.target.value='';refreshActiveSection();
+}
+function downloadBlob(content,filename,mime){
+  const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
+// for sub-page overlay
+function handleCSVImport(evt){if(SUB_STATE.cid)importToTable(SUB_STATE.cid,evt);}
+function exportCurrentTableCSV(){if(SUB_STATE.cid)exportTableCSV(SUB_STATE.cid);}
+/* ════════ NAVIGATION ════════ */
+const SECTION_VERTICAL={ // map section -> vertical (for edit gating + topbar)
+  kdem:'bb', overview:'bb', clusteroverview:'bb', clusters:'bb', clusterevents:'bb', policy:'bb',
+  communications:'bb', nri:'bb', ecosystem:'bb', bb:'bb',
+  'itgcc-gccs':'itgcc','itgcc-itbpm':'itgcc','itgcc-gia':'itgcc','itgcc-avgc':'itgcc','itgcc-coes':'itgcc','itgcc-policy':'itgcc',
+  'esdm-overview':'esdm','esdm-policy':'esdm',
+  'su-registrations':'startups','su-policy':'startups','su-kan':'startups','su-seedfund':'startups','su-blue':'startups','su-delegations':'startups','su-grounded':'startups','su-partnerevents':'startups',
+  'ta-nipuna':'talent','ta-super100':'talent', admin:'bb'
+};
+const SECTION_TITLES={kdem:'KDEM Main Dashboard',overview:'BB Overview',clusteroverview:'Cluster Overview',clusters:'Cluster Ops',clusterevents:'Cluster Events',policy:'Policy Enablement',communications:'Communications',nri:'NRI Forums',ecosystem:'Innovation Ecosystem',bb:'About Beyond Bengaluru',admin:'Admin Console'};
+
+let activeSection='kdem';
+function toggleNavGroup(el){el.parentElement.classList.toggle('open');}
+function setupNav(){
+  document.querySelectorAll('.nav-item[data-section]').forEach(item=>{
+    item.addEventListener('click',()=>showSection(item.dataset.section,item));
+  });
+}
+function showSection(id,el){
+  activeSection=id;
+  CUR_VERTICAL=SECTION_VERTICAL[id]||'bb';
+  applyEditMode();
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const sec=document.getElementById('section-'+id);if(sec)sec.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');else{const n=document.querySelector(`.nav-item[data-section="${id}"]`);if(n)n.classList.add('active');}
+  // open parent group
+  const grpItem=document.querySelector(`.nav-item[data-section="${id}"]`);
+  if(grpItem){const grp=grpItem.closest('.nav-group');if(grp)grp.classList.add('open');}
+  document.getElementById('topbar-title').textContent=SECTION_TITLES[id]||(el?el.textContent.trim():id);
+  renderSection(id);
+}
+function refreshActiveSection(){renderSection(activeSection);}
+
+/* dispatch table for sections */
+function renderSection(id){
+  switch(id){
+    case 'kdem': return renderKDEM();
+    case 'overview': return renderOverview();
+    case 'clusteroverview': return renderClusterOverview();
+    case 'clusters': return renderClusterOps();
+    case 'clusterevents': return renderClusterEvents();
+    case 'policy': return (renderTable('tbl-policy','policy',{}),renderTable('tbl-awareness','awareness',{}),renderTable('tbl-policypipeline','policypipeline',{}));
+    case 'communications': return (renderTable('tbl-reminders','reminders',{}),renderTable('tbl-followups','followups',{}),renderTable('tbl-notes','notes',{}),renderTable('tbl-contacts','contacts',{}));
+    case 'nri': return renderNRI();
+    case 'ecosystem': return renderEcosystem();
+    case 'bb': return renderFactsheet('bb');
+    case 'admin': return renderAdmin();
+    case 'itgcc-gccs': return renderWithStats('gcc-stats','gccs',[['Landed',r=>r.status==='landed'],['Pipeline',r=>r.status==='pipeline'],['Total',()=>true]],'tbl-gccs');
+    case 'itgcc-itbpm': return renderTable('tbl-itbpm','itbpm',{});
+    case 'itgcc-gia': return renderTable('tbl-gia','gia',{});
+    case 'itgcc-avgc': return renderTable('tbl-avgc','avgc',{});
+    case 'itgcc-coes': return renderTable('tbl-coes','coes',{});
+    case 'itgcc-policy': return renderTable('tbl-itpolicy','itpolicy',{});
+    case 'esdm-overview': return renderESDMOverview();
+    case 'esdm-policy': return renderTable('tbl-esdmpolicy','esdmpolicy',{});
+    case 'su-registrations': return renderSUReg();
+    case 'su-policy': return renderTable('tbl-su-policy','su_policy',{});
+    case 'su-kan': return (renderTable('tbl-kan-c1','kan_c1',{}),renderTable('tbl-kan-c2','kan_c2',{}));
+    case 'su-seedfund': return renderSeedFund();
+    case 'su-blue': return (renderTable('tbl-blue-editions','blue_editions',{}),renderTable('tbl-blue-planning','blue_planning',{}),renderTable('tbl-blue-investors','blue_investors',{}),renderTable('tbl-blue-pipeline','blue_pipeline',{}),renderTable('tbl-blue-success','blue_success',{}));
+    case 'su-delegations': return renderTable('tbl-delegations','delegations',{});
+    case 'su-grounded': return renderTable('tbl-grounded','grounded',{});
+    case 'su-partnerevents': return renderTable('tbl-partnerevents','partnerevents',{});
+    case 'ta-nipuna': return renderNipuna();
+    case 'ta-super100': return renderSuper100();
+  }
+}
+
+/* helper: render stat boxes + a table */
+function statCards(defs){ // defs: [[label, value, color]]
+  return defs.map(([label,val,color])=>`<div class="stat-card" style="cursor:default"><div class="stat-top-bar" style="background:var(--${color||'accent'})"></div><div class="stat-label editable-label">${esc(label)}</div><div class="stat-main"><span class="stat-number">${esc(val)}</span></div></div>`).join('');
+}
+function renderWithStats(statsId,key,statDefs,tblId){
+  const rows=DATA[key]||[];
+  const defs=statDefs.map(([label,fn],i)=>[label,rows.filter(fn).length,['accent','green','gold','purple','teal','orange'][i%6]]);
+  const se=document.getElementById(statsId);if(se){se.innerHTML=statCards(defs);bindEditableLabels(se);}
+  renderTable(tblId,key,{});
+}
+
+/* ════════ EDITABLE LABELS (persisted to `labels` table) ════════ */
+let LABELS={}; // data-label -> text
+async function loadLabels(){
+  const {data,error}=await sb.from('labels').select('*');
+  if(!error&&data)data.forEach(l=>LABELS[l.key]=l.value);
+  applyLabels();
+}
+function applyLabels(){
+  document.querySelectorAll('.editable-label[data-label]').forEach(el=>{
+    const k=el.dataset.label;if(k&&LABELS[k]!=null)el.textContent=LABELS[k];
+  });
+}
+function bindEditableLabels(root){
+  (root||document).querySelectorAll('.editable-label[data-label]').forEach(el=>{
+    if(el._bound)return;el._bound=true;
+    if(LABELS[el.dataset.label]!=null)el.textContent=LABELS[el.dataset.label];
+    el.addEventListener('focus',()=>{if(!canEdit())el.blur();});
+    el.addEventListener('blur',async()=>{
+      if(!canEdit())return;const k=el.dataset.label;const val=el.textContent.trim();
+      if(LABELS[k]===val)return;LABELS[k]=val;
+      const {error}=await sb.from('labels').upsert({key:k,value:val},{onConflict:'key'});
+      if(error)toast('Label save failed');else toast('Renamed');
+    });
+  });
+  // toggle contenteditable based on permission
+  (root||document).querySelectorAll('.editable-label').forEach(el=>{el.setAttribute('contenteditable',canEdit());});
+}
+
+/* ════════ FACTSHEET ════════ */
+function fsCmd(cmd,arg){document.execCommand(cmd,false,arg||null);}
+async function renderFactsheet(which){
+  const ed=document.getElementById('factsheet-'+which);if(!ed)return;
+  ed.setAttribute('contenteditable',canEdit());
+  const {data}=await sb.from('factsheets').select('*').eq('key',which).maybeSingle();
+  ed.innerHTML=(data&&data.content)||'<p style="color:var(--text3)">No factsheet yet. Click Save after editing.</p>';
+  bindEditableLabels(document.getElementById('section-bb'));
+}
+async function saveFactsheet(which){
+  const ed=document.getElementById('factsheet-'+which);
+  const {error}=await sb.from('factsheets').upsert({key:which,content:ed.innerHTML},{onConflict:'key'});
+  if(error)toast('Save failed: '+error.message);else toast('Factsheet saved');
+}
+function downloadFactsheetDocx(which){
+  const ed=document.getElementById('factsheet-'+which);
+  const html=`<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'></head><body>${ed.innerHTML}</body></html>`;
+  downloadBlob(html,which.toUpperCase()+'-Factsheet.doc','application/msword');
+}
+/* ════════ KDEM MAIN DASHBOARD ════════ */
+function renderKDEM(){
+  const gccs=(DATA.gccs||[]).length, su=(DATA.startups||[]).length+(DATA.su_startups||[]).length;
+  const bbco=(DATA.companies||[]).length, coes=(DATA.coes||[]).length+(DATA.ecosystem||[]).filter(e=>e.eco_type==='CoE').length;
+  const dc=(DATA.datacentres||[]).length, esdmN=(DATA.esdm||[]).length;
+  const defs=[['No. of GCCs',gccs,'accent'],['Startups',su,'green'],['BB Companies',bbco,'purple'],['CoEs',coes,'gold'],['Data Centres',dc,'teal'],['ESDM Units',esdmN,'orange']];
+  const se=document.getElementById('kdem-stats');se.innerHTML=defs.map(([l,n,c])=>`<div class="stat-card" style="cursor:default"><div class="stat-top-bar" style="background:var(--${c})"></div><div class="stat-label editable-label" data-label="kdem_${l.replace(/\W/g,'')}">${esc(l)}</div><div class="stat-main"><span class="stat-number">${n}</span></div></div>`).join('');
+  bindEditableLabels(se);
+  const ve=document.getElementById('kdem-verticals');
+  ve.innerHTML=Object.entries(VERTICALS).map(([k,v])=>`<div class="vertical-tile" onclick="jumpVertical('${k}')"><div class="vt-icon">${v.icon}</div><div class="vt-name">${esc(v.name)}</div><div class="vt-desc">${esc(v.desc)}</div></div>`).join('');
+  // combined recent activity
+  const acts=(DATA.activities||[]).slice(0,8);
+  document.getElementById('kdem-timeline').innerHTML=acts.length?acts.map(a=>tlItem(a)).join(''):'<div style="color:var(--text3);font-size:12px">No activity logged.</div>';
+}
+function jumpVertical(k){
+  const first={itgcc:'itgcc-gccs',esdm:'esdm-overview',startups:'su-registrations',bb:'overview',talent:'ta-nipuna'}[k];
+  const grp=document.querySelector(`.nav-group[data-vertical="${k}"]`);if(grp)grp.classList.add('open');
+  showSection(first);
+}
+function tlItem(a){return `<div class="timeline-item" onclick="openDetail('','')" style="cursor:default"><div class="timeline-date">${fmtDate(a.date||a.created_at)} · ${esc(a.type||'')}</div><div class="timeline-title">${esc(a.title)}</div>${a.desc?`<div class="timeline-desc">${esc(a.desc)}</div>`:''}</div>`;}
+
+/* ════════ BB OVERVIEW ════════ */
+function renderOverview(){
+  const co=DATA.companies||[],dc=DATA.datacentres||[],eco=DATA.ecosystem||[],nri=DATA.nri||[],su=DATA.startups||[];
+  const totalInvest=co.reduce((s,c)=>s+(+c.investment||0),0)+dc.reduce((s,c)=>s+(+c.investment||0),0);
+  const totalMW=dc.reduce((s,c)=>s+(+c.mw||0),0);
+  const defs=[
+    ['Companies',co.length,'accent','companies'],['Startups',su.length,'green','startups'],
+    ['Innovation Ecosystem',eco.length,'purple','ecosystem'],['Investments (₹Cr)',Math.round(totalInvest),'gold','datacentres'],
+    ['Data Centres',dc.length+' · '+totalMW+'MW','teal','datacentres'],['NRI Forum',nri.length,'orange','nri']
+  ];
+  const se=document.getElementById('bb-ov-stats');
+  se.innerHTML=defs.map(([l,n,c,sub])=>`<div class="stat-card" onclick="openSubPage('${sub}')"><div class="stat-top-bar" style="background:var(--${c})"></div><div class="stat-label editable-label" data-label="ov_${l.replace(/\W/g,'')}">${esc(l)}</div><div class="stat-main"><span class="stat-number">${n}</span></div><div class="stat-view-link">View all →</div></div>`).join('');
+  bindEditableLabels(se);
+  renderOvEvents();renderCalendar();
+  const acts=(DATA.activities||[]).slice(0,10);
+  document.getElementById('ov-timeline').innerHTML=acts.length?acts.map(tlItem).join(''):'<div style="color:var(--text3);font-size:12px">No activity yet.</div>';
+}
+function renderOvEvents(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const evs=(DATA.events||[]).filter(e=>e.date).map(e=>({...e,_d:new Date(e.date)})).filter(e=>e._d>=today).sort((a,b)=>a._d-b._d);
+  const el=document.getElementById('ov-events-list');
+  el.innerHTML=evs.length?evs.map(e=>`<div class="member-card" style="border-radius:0;border-left:none;border-right:none;margin:0" onclick="openDetailEvent(${e.id})"><div class="avatar av-blue">${e._d.getDate()}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${esc(e.name)}</div><div style="font-size:11px;color:var(--text3)">${esc(e.type||'')} · ${clusterName(e.cluster)} · ${fmtDate(e.date)}</div></div>${canEdit()?`<div class="row-actions"><button class="icon-btn" onclick="event.stopPropagation();openEventModal(${e.id})">✎</button><button class="icon-btn danger" onclick="event.stopPropagation();delEvent(${e.id})">🗑</button></div>`:''}</div>`).join(''):'<div style="padding:18px;color:var(--text3);font-size:12px">No upcoming events.</div>';
+}
+function renderCalendar(){
+  const lab=document.getElementById('ov-cal-labels'),body=document.getElementById('ov-cal-body');if(!lab)return;
+  const now=new Date();document.getElementById('ov-cal-title').textContent='◉ '+now.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  lab.innerHTML=['S','M','T','W','T','F','S'].map(d=>`<div class="cal-day-label">${d}</div>`).join('');
+  const y=now.getFullYear(),m=now.getMonth();const first=new Date(y,m,1).getDay();const days=new Date(y,m+1,0).getDate();
+  const evDays=new Set((DATA.events||[]).filter(e=>{const d=new Date(e.date);return d.getMonth()===m&&d.getFullYear()===y;}).map(e=>new Date(e.date).getDate()));
+  let html='';for(let i=0;i<first;i++)html+='<div class="cal-day other-month"></div>';
+  for(let d=1;d<=days;d++){const t=d===now.getDate();html+=`<div class="cal-day ${t?'today':''} ${evDays.has(d)?'has-event':''}">${d}</div>`;}
+  body.innerHTML=html;
+}
+
+/* ════════ CLUSTER OPS ════════ */
+function renderClusterOps(){
+  const tabs=document.getElementById('cluster-tabs');
+  const keys=['all',...CLUSTER_KEYS,'datacentres'];
+  tabs.innerHTML=keys.map((k,i)=>`<div class="tab ${i===0?'active':''}" data-cluster="${k}" onclick="renderClusterDetail('${k}',this)">${clusterName(k)}</div>`).join('');
+  renderClusterDetail('all',tabs.firstElementChild);
+}
+function renderClusterDetail(ck,el){
+  if(el){document.querySelectorAll('#cluster-tabs .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+  const body=document.getElementById('cluster-detail-body');
+  const co=(DATA.companies||[]).filter(c=>ck==='all'||c.cluster===ck);
+  const dc=(DATA.datacentres||[]).filter(c=>ck==='all'||c.cluster===ck);
+  const invest=co.reduce((s,c)=>s+(+c.investment||0),0)+dc.reduce((s,c)=>s+(+c.investment||0),0);
+  const jobs=co.reduce((s,c)=>s+(+c.jobs||0),0);
+  body.innerHTML=`
+    <div class="overview-stats" style="margin-bottom:18px">
+      ${statCards([['Companies',co.length,'accent'],['Investment (₹Cr)',Math.round(invest),'gold'],['Jobs',jobs,'green'],['Data Centres',dc.length,'teal']])}
+    </div>
+    <div id="cluster-co-tbl"></div>`;
+  renderTable('cluster-co-tbl','companies',{filter:c=>ck==='all'||c.cluster===ck,title:'Companies — '+clusterName(ck)});
+}
+
+/* ════════ CLUSTER OVERVIEW (dashboard) ════════ */
+function renderClusterOverview(){
+  const sel=document.getElementById('cov-cluster');
+  if(!sel.options.length){
+    let allowed=CLUSTER_KEYS;
+    if(ME&&ME.role==='editor'&&ME.cluster) allowed=[ME.cluster];
+    sel.innerHTML=allowed.map(k=>`<option value="${k}">${clusterName(k)}</option>`).join('');
+  }
+  const ck=sel.value||sel.options[0].value;
+  const co=(DATA.companies||[]).filter(c=>c.cluster===ck);
+  const su=(DATA.startups||[]).filter(c=>c.cluster===ck);
+  const dc=(DATA.datacentres||[]).filter(c=>c.cluster===ck);
+  const invest=co.reduce((s,c)=>s+(+c.investment||0),0);
+  const anchors=co.filter(c=>c.stage==='committed').slice(0,6);
+  document.getElementById('cov-body').innerHTML=`
+    <div class="overview-stats" style="margin-bottom:18px">
+      ${statCards([['Companies',co.length,'accent'],['Startups',su.length,'green'],['Investment (₹Cr)',Math.round(invest),'gold'],['Data Centres',dc.length,'teal']])}
+    </div>
+    <div class="panel"><div class="panel-header"><div class="panel-title">⚓ Industry Anchors — ${clusterName(ck)}</div></div>
+      <div class="panel-body">${anchors.length?anchors.map(a=>`<div class="member-card" style="margin-bottom:8px" onclick="openDetail('companies',${a.id})"><div class="avatar av-gold">${initials(a.name)}</div><div style="flex:1"><div style="font-weight:600">${esc(a.name)}</div><div style="font-size:11px;color:var(--text3)">${esc(a.sector)} · ₹${a.investment||0}Cr · ${a.jobs||0} jobs</div></div></div>`).join(''):'<div style="color:var(--text3);font-size:12px">No committed anchors yet.</div>'}</div>
+    </div>`;
+}
+
+/* ════════ NRI ════════ */
+function renderNRI(){
+  renderTable('tbl-nri','nri',{title:'Members'});
+  const evs=(DATA.nrievents||[]);
+  document.getElementById('tbl-nrievents').innerHTML=evs.length?evs.map(e=>`<div class="member-card" style="border-radius:0;border-left:none;border-right:none;margin:0"><div class="avatar av-purple">${initials(e.name)}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${esc(e.name)}</div><div style="font-size:11px;color:var(--text3)">${esc(e.location||'')} · ${fmtDate(e.date)} · ${e.attendees||0} expected</div></div>${canEdit()?`<div class="row-actions"><button class="icon-btn danger" onclick="delNRIEvent(${e.id})">🗑</button></div>`:''}</div>`).join(''):'<div style="padding:16px;color:var(--text3);font-size:12px">No forum events.</div>';
+}
+
+/* ════════ ECOSYSTEM ════════ */
+function renderEcosystem(){
+  const eco=DATA.ecosystem||[];
+  const se=document.getElementById('eco-stats');
+  se.innerHTML=statCards([['Total Hubs',eco.length,'accent'],['CoEs',eco.filter(e=>e.eco_type==='CoE').length,'gold'],['Incubators/TBIs',eco.filter(e=>e.eco_type==='Incubator/TBI').length,'green'],['Accelerators',eco.filter(e=>e.eco_type==='Accelerator (KAN)').length,'purple']]);
+  bindEditableLabels(se);
+  renderTable('tbl-ecosystem','ecosystem',{title:'Active Center Database'});
+}
+
+/* ════════ ESDM / STARTUPS / TALENT stat sections ════════ */
+function renderESDMOverview(){
+  const e=DATA.esdm||[];const invest=e.reduce((s,x)=>s+(+x.investment||0),0);const jobs=e.reduce((s,x)=>s+(+x.jobs||0),0);
+  const se=document.getElementById('esdm-stats');se.innerHTML=statCards([['Total Units',e.length,'accent'],['Investment (₹Cr)',Math.round(invest),'gold'],['Jobs',jobs,'green'],['Operational',e.filter(x=>x.status==='operational').length,'teal']]);
+  bindEditableLabels(se);renderTable('tbl-esdm','esdm',{});
+}
+function renderSUReg(){
+  const s=DATA.su_startups||[],d=DATA.su_drives||[],p=DATA.su_pipeline||[];
+  const se=document.getElementById('sukar-stats');se.innerHTML=statCards([['Registered Startups',s.length,'accent'],['Registration Drives',d.length,'green'],['Pipeline',p.length,'gold']]);
+  bindEditableLabels(se);
+  renderTable('tbl-su-startups','su_startups',{});renderTable('tbl-su-drives','su_drives',{});renderTable('tbl-su-pipeline','su_pipeline',{});
+}
+function renderSeedFund(){
+  const f=DATA.seedfund||[];const total=f.reduce((s,x)=>s+(+x.amount||0),0);
+  const se=document.getElementById('seed-stats');se.innerHTML=statCards([['LOIs Received',f.filter(x=>x.status==='LOI Received').length,'gold'],['Approved',f.filter(x=>x.status==='Approved').length,'green'],['Disbursed (₹L)',Math.round(f.filter(x=>x.status==='Disbursed').reduce((s,x)=>s+(+x.amount||0),0)),'teal'],['Total Committed (₹L)',Math.round(total),'accent']]);
+  bindEditableLabels(se);renderTable('tbl-seedfund','seedfund',{});
+}
+function renderNipuna(){
+  const n=DATA.nipuna||[];const enr=n.reduce((s,x)=>s+(+x.enrolled||0),0),pl=n.reduce((s,x)=>s+(+x.placed||0),0);
+  const se=document.getElementById('nipuna-stats');se.innerHTML=statCards([['Programs',n.length,'accent'],['Enrolled',enr,'green'],['Placed',pl,'gold'],['Placement %',enr?Math.round(pl/enr*100)+'%':'0%','teal']]);
+  bindEditableLabels(se);renderTable('tbl-nipuna','nipuna',{});
+}
+function renderSuper100(){
+  const s=DATA.super100||[];
+  const se=document.getElementById('super100-stats');se.innerHTML=statCards([['Candidates / Cohorts',s.length,'accent']]);
+  bindEditableLabels(se);renderTable('tbl-super100','super100',{});
+}
+
+/* ════════ TAB SWITCHERS ════════ */
+function switchPolicyTab(t,el){['apps','awareness','pipeline'].forEach(x=>document.getElementById('policy-'+x).style.display='none');document.getElementById('policy-'+t).style.display='block';el.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');}
+function switchCommTab(t,el){['reminders','followups','notes','database'].forEach(x=>document.getElementById('comm-'+x).style.display='none');document.getElementById('comm-'+t).style.display='block';el.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');}
+function switchSubTab(group,t,el){el.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');
+  const ids={sukar:['startups','drives','pipeline'],kan:['c1','c2'],blue:['editions','planning','investors','pipeline','success']}[group];
+  ids.forEach(x=>document.getElementById(group+'-'+x).style.display='none');document.getElementById(group+'-'+t).style.display='block';}
+/* ════════ CLUSTER EVENTS (agenda / speakers / tasks + Word import) ════════ */
+let activeCEEventId=null, activeCETab='agenda';
+function renderClusterEvents(){
+  const list=document.getElementById('cluster-events-list');
+  const evs=DATA.clusterevents||[];
+  if(!evs.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">◉</div><div class="empty-text">No cluster events yet.</div></div>';return;}
+  list.innerHTML=evs.map(e=>{
+    const open=activeCEEventId===e.id;
+    return `<div class="event-section-card">
+      <div class="event-section-header" onclick="toggleCE(${e.id})">
+        <div><div class="event-section-title">${esc(e.name)}</div><div style="font-size:11px;color:var(--text3);margin-top:3px">${clusterName(e.cluster)} · ${esc(e.date||'')} · ${esc(e.venue||'')}</div></div>
+        <div class="row-actions" onclick="event.stopPropagation()">
+          ${canEdit()?`<button class="icon-btn" onclick="openClusterEventAddModal(${e.id})">✎</button><button class="icon-btn danger" onclick="delClusterEvent(${e.id})">🗑</button>`:''}
+          <button class="icon-btn">${open?'▾':'▸'}</button>
+        </div>
+      </div>
+      ${open?`<div class="event-section-body">
+        <div class="event-sub-tabs">
+          <div class="event-sub-tab ${activeCETab==='agenda'?'active':''}" onclick="setCETab(${e.id},'agenda')">Agenda</div>
+          <div class="event-sub-tab ${activeCETab==='speakers'?'active':''}" onclick="setCETab(${e.id},'speakers')">Speakers</div>
+          <div class="event-sub-tab ${activeCETab==='tasks'?'active':''}" onclick="setCETab(${e.id},'tasks')">Tasks</div>
+        </div>
+        <div id="ce-body-${e.id}">${renderCEItems(e.id,activeCETab)}</div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+function toggleCE(id){activeCEEventId=activeCEEventId===id?null:id;renderClusterEvents();}
+function setCETab(id,tab){activeCETab=tab;document.getElementById('ce-body-'+id).innerHTML=renderCEItems(id,tab);}
+function ceItemsFor(eventId,tab){return (DATA.cluster_event_items||[]).filter(i=>i.event_id===eventId&&i.kind===tab);}
+function renderCEItems(eventId,tab){
+  const items=ceItemsFor(eventId,tab);
+  const cols={agenda:['session','time','speaker','duration','notes'],speakers:['name','org','topic','status','notes'],tasks:['task','owner','priority','due','status','notes']}[tab];
+  const labels={session:'Session',time:'Time',speaker:'Speaker',duration:'Duration',notes:'Notes',name:'Name',org:'Org',topic:'Topic',status:'Status',task:'Task',owner:'Owner',priority:'Priority',due:'Due'};
+  let toolbar=`<div class="tbl-toolbar"><div class="spacer"></div>`;
+  if(canEdit()){
+    if(tab==='agenda')toolbar+=`<label class="btn btn-sm btn-gold upload-btn">📄 Import Agenda (Word)<input type="file" accept=".docx" onchange="importAgendaWord(${eventId},event)"></label>`;
+    toolbar+=`<button class="btn btn-sm btn-primary" onclick="openCEItemModal(${eventId},'${tab}',null)">+ Add</button>`;
+  }
+  toolbar+=`</div>`;
+  let head='<tr>'+cols.map(c=>`<th>${labels[c]}</th>`).join('')+'<th style="text-align:right;width:100px">Actions</th></tr>';
+  let body=items.length?items.map(it=>{
+    const d=it.data||{};
+    return '<tr>'+cols.map(c=>`<td>${['status','priority'].includes(c)&&d[c]?tagFor(d[c]):esc(d[c]||'—')}</td>`).join('')+
+    `<td><div class="row-actions" style="justify-content:flex-end"><button class="icon-btn" onclick="viewCEItem(${it.id})">👁</button>${canEdit()?`<button class="icon-btn" onclick="openCEItemModal(${eventId},'${tab}',${it.id})">✎</button><button class="icon-btn danger" onclick="delCEItem(${it.id},${eventId})">🗑</button>`:''}</div></td></tr>`;
+  }).join(''):`<tr><td colspan="${cols.length+1}" style="text-align:center;color:var(--text3);padding:22px">No ${tab} yet.</td></tr>`;
+  return `${toolbar}<div class="panel"><div style="overflow-x:auto"><table class="data-table"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
+}
+const CE_FIELDS={agenda:[['session','Session'],['time','Time'],['speaker','Speaker'],['duration','Duration'],['notes','Notes','ta']],speakers:[['name','Name'],['org','Organisation'],['topic','Topic'],['status','Status'],['notes','Notes','ta']],tasks:[['task','Task'],['owner','Owner'],['priority','Priority'],['due','Due','date'],['status','Status'],['notes','Notes','ta']]};
+let CE_CTX={eventId:null,tab:null,id:null};
+function openCEItemModal(eventId,tab,id){
+  CE_CTX={eventId,tab,id};
+  const item=id?(DATA.cluster_event_items||[]).find(i=>i.id===id):null;const d=item?item.data:{};
+  document.getElementById('ce-item-title').textContent=(id?'Edit ':'Add ')+cap(tab.replace(/s$/,''));
+  document.getElementById('ce-item-form').innerHTML=CE_FIELDS[tab].map(f=>{
+    const [k,lab,t]=f;const val=esc(d[k]||'');
+    if(t==='ta')return `<div class="form-group"><label class="form-label">${lab}</label><textarea class="form-textarea" id="cei-${k}">${val}</textarea></div>`;
+    const tp=t==='date'?'date':'text';return `<div class="form-group"><label class="form-label">${lab}</label><input class="form-input" type="${tp}" id="cei-${k}" value="${val}"></div>`;
+  }).join('');
+  openModal('modal-ce-item');
+}
+async function saveCEItem(){
+  const {eventId,tab,id}=CE_CTX;const data={};CE_FIELDS[tab].forEach(f=>data[f[0]]=v('cei-'+f[0]));
+  if(id){await sb.from('cluster_event_items').update({data}).eq('id',id);}
+  else{await sb.from('cluster_event_items').insert([{event_id:eventId,kind:tab,data}]);}
+  await loadTable2('cluster_event_items','cluster_event_items');closeModal('modal-ce-item');setCETab(eventId,tab);toast('Saved');
+}
+function viewCEItem(id){
+  const it=(DATA.cluster_event_items||[]).find(i=>i.id===id);if(!it)return;
+  document.getElementById('detail-modal-title').textContent=cap(it.kind);
+  document.getElementById('detail-modal-body').innerHTML='<div class="detail-grid">'+Object.entries(it.data||{}).map(([k,val])=>`<div class="detail-item ${k==='notes'?'full':''}"><div class="dl">${esc(k)}</div><div class="dv">${esc(val||'—')}</div></div>`).join('')+'</div>';
+  document.getElementById('detail-edit-btn').style.display='none';openModal('modal-detail');
+}
+async function delCEItem(id,eventId){if(!confirm('Delete this item?'))return;await sb.from('cluster_event_items').delete().eq('id',id);await loadTable2('cluster_event_items','cluster_event_items');setCETab(eventId,activeCETab);toast('Deleted');}
+async function importAgendaWord(eventId,evt){
+  const file=evt.target.files[0];if(!file)return;toast('Parsing Word file…');
+  try{
+    const buf=await file.arrayBuffer();
+    const res=await mammoth.convertToHtml({arrayBuffer:buf});
+    const div=document.createElement('div');div.innerHTML=res.value;
+    const rows=[];
+    // Strategy 1: parse tables (cols -> session,time,speaker,duration,notes)
+    div.querySelectorAll('table tr').forEach((tr,idx)=>{
+      const cells=[...tr.querySelectorAll('td,th')].map(td=>td.textContent.trim());
+      if(idx===0&&cells.join('').toLowerCase().match(/session|time|agenda|topic/))return; // header
+      if(cells.length>=2&&cells.some(c=>c)) rows.push({session:cells[0]||'',time:cells[1]||'',speaker:cells[2]||'',duration:cells[3]||'',notes:cells.slice(4).join(' ')||''});
+    });
+    // Strategy 2: if no table, parse paragraphs/list items
+    if(!rows.length){
+      div.querySelectorAll('p,li').forEach(p=>{const t=p.textContent.trim();if(t)rows.push({session:t,time:'',speaker:'',duration:'',notes:''});});
+    }
+    if(!rows.length)return toast('No agenda content found');
+    const payload=rows.map(r=>({event_id:eventId,kind:'agenda',data:r}));
+    const {error}=await sb.from('cluster_event_items').insert(payload);
+    if(error)return toast('Import failed: '+error.message);
+    await loadTable2('cluster_event_items','cluster_event_items');activeCETab='agenda';setCETab(eventId,'agenda');toast(`Imported ${rows.length} agenda rows`);
+  }catch(e){console.error(e);toast('Could not parse file');}
+  evt.target.value='';
+}
+
+/* ════════ EVENTS / ACTIVITIES / CLUSTER-EVENT / NRI-EVENT MODALS ════════ */
+function fillClusterSelects(){
+  const opts='<option value="all">General / All</option>'+CLUSTER_KEYS.map(k=>`<option value="${k}">${clusterName(k)}</option>`).join('');
+  ['ev-cluster','act-cluster','ce-cluster'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=(id==='ce-cluster'?CLUSTER_KEYS.map(k=>`<option value="${k}">${clusterName(k)}</option>`).join(''):opts);});
+}
+function openEventModal(id){fillClusterSelects();const e=id?(DATA.events||[]).find(x=>x.id===id):null;setV('ev-id',e?e.id:'');setV('ev-name',e?e.name:'');setV('ev-type',e?e.type:'');setV('ev-date',e?e.date:'');setV('ev-cluster',e?e.cluster:'all');setV('ev-notes',e?e.notes:'');openModal('modal-event');}
+async function saveEvent(){const id=v('ev-id');const row={name:v('ev-name'),type:v('ev-type'),date:v('ev-date')||null,cluster:v('ev-cluster'),notes:v('ev-notes')};if(!row.name)return toast('Name required');if(id){await sb.from('events').update(row).eq('id',id);}else{await sb.from('events').insert([row]);}await loadTable2('events','events');closeModal('modal-event');toast('Saved');renderOverview();}
+async function delEvent(id){if(!confirm('Delete event?'))return;await sb.from('events').delete().eq('id',id);await loadTable2('events','events');renderOverview();toast('Deleted');}
+function openDetailEvent(id){const e=(DATA.events||[]).find(x=>x.id===id);if(!e)return;document.getElementById('detail-modal-title').textContent=e.name;document.getElementById('detail-modal-body').innerHTML=`<div class="detail-grid"><div class="detail-item"><div class="dl">Type</div><div class="dv">${esc(e.type||'—')}</div></div><div class="detail-item"><div class="dl">Date</div><div class="dv">${fmtDate(e.date)}</div></div><div class="detail-item"><div class="dl">Cluster</div><div class="dv">${clusterName(e.cluster)}</div></div><div class="detail-item full"><div class="dl">Notes</div><div class="dv">${esc(e.notes||'—')}</div></div></div>`;const eb=document.getElementById('detail-edit-btn');eb.style.display=canEdit()?'inline-flex':'none';eb.onclick=()=>{closeModal('modal-detail');openEventModal(id);};openModal('modal-detail');}
+
+function openActivityModal(id){fillClusterSelects();const a=id?(DATA.activities||[]).find(x=>x.id===id):null;setV('act-id',a?a.id:'');setV('act-title',a?a.title:'');setV('act-type',a?a.type:'');setV('act-cluster',a?a.cluster:'all');setV('act-desc',a?a.desc:'');openModal('modal-activity');}
+async function saveActivity(){const id=v('act-id');const row={title:v('act-title'),type:v('act-type'),cluster:v('act-cluster'),desc:v('act-desc'),date:new Date().toISOString()};if(!row.title)return toast('Title required');if(id){await sb.from('activities').update(row).eq('id',id);}else{await sb.from('activities').insert([row]);}await loadTable2('activities','activities');closeModal('modal-activity');toast('Saved');renderOverview();renderKDEM();}
+
+function openClusterEventAddModal(id){fillClusterSelects();const e=id?(DATA.clusterevents||[]).find(x=>x.id===id):null;setV('ce-id',e?e.id:'');setV('ce-name',e?e.name:'');setV('ce-cluster',e?e.cluster:CLUSTER_KEYS[0]);setV('ce-date',e?e.date:'');setV('ce-venue',e?e.venue:'');setV('ce-desc',e?e.desc:'');openModal('modal-cluster-event');}
+async function saveClusterEvent(){const id=v('ce-id');const row={name:v('ce-name'),cluster:v('ce-cluster'),date:v('ce-date'),venue:v('ce-venue'),desc:v('ce-desc')};if(!row.name)return toast('Name required');if(id){await sb.from('clusterevents').update(row).eq('id',id);}else{await sb.from('clusterevents').insert([row]);}await loadTable2('clusterevents','clusterevents');closeModal('modal-cluster-event');renderClusterEvents();toast('Saved');}
+async function delClusterEvent(id){if(!confirm('Delete event and its agenda/speakers/tasks?'))return;await sb.from('clusterevents').delete().eq('id',id);await loadTable2('clusterevents','clusterevents');renderClusterEvents();toast('Deleted');}
+
+function openNRIEventModal(id){const e=id?(DATA.nrievents||[]).find(x=>x.id===id):null;setV('nev-id',e?e.id:'');setV('nev-name',e?e.name:'');setV('nev-date',e?e.date:'');setV('nev-location',e?e.location:'');setV('nev-attendees',e?e.attendees:'');setV('nev-notes',e?e.notes:'');openModal('modal-nri-event');}
+async function saveNRIEvent(){const id=v('nev-id');const row={name:v('nev-name'),date:v('nev-date')||null,location:v('nev-location'),attendees:parseInt(v('nev-attendees'))||0,notes:v('nev-notes')};if(!row.name)return toast('Name required');if(id){await sb.from('nrievents').update(row).eq('id',id);}else{await sb.from('nrievents').insert([row]);}await loadTable2('nrievents','nrievents');closeModal('modal-nri-event');renderNRI();toast('Saved');}
+async function delNRIEvent(id){if(!confirm('Delete?'))return;await sb.from('nrievents').delete().eq('id',id);await loadTable2('nrievents','nrievents');renderNRI();toast('Deleted');}
+
+/* tables not in SCHEMAS (events,activities,clusterevents,nrievents,cluster_event_items) */
+async function loadTable2(name,cacheKey){const {data,error}=await sb.from(name).select('*').order('id',{ascending:true});if(!error)DATA[cacheKey]=data||[];return DATA[cacheKey]||[];}
+
+/* ════════ SUB-PAGES (drill-down) ════════ */
+let SUB_STATE={type:null,cid:'sub-table'};
+function openSubPage(type){
+  const map={companies:'companies',startups:'startups',ecosystem:'ecosystem',datacentres:'datacentres',nri:'nri',investments:'companies'};
+  const key=map[type]||type;SUB_STATE={type:key,cid:'sub-table'};
+  const sc=SCHEMAS[key];
+  document.getElementById('sub-title').textContent=sc.label;
+  // stat boxes on top
+  const rows=DATA[key]||[];
+  let defs=[['Total Records',rows.length,'accent']];
+  if(key==='companies'){const inv=rows.reduce((s,r)=>s+(+r.investment||0),0);const jobs=rows.reduce((s,r)=>s+(+r.jobs||0),0);defs=[['Companies',rows.length,'accent'],['Investment (₹Cr)',Math.round(inv),'gold'],['Jobs',jobs,'green'],['Committed',rows.filter(r=>r.stage==='committed').length,'teal']];}
+  else if(key==='datacentres'){const mw=rows.reduce((s,r)=>s+(+r.mw||0),0);const inv=rows.reduce((s,r)=>s+(+r.investment||0),0);defs=[['Data Centres',rows.length,'accent'],['Capacity (MW)',mw,'teal'],['Investment (₹Cr)',Math.round(inv),'gold'],['Operational',rows.filter(r=>r.status==='operational').length,'green']];}
+  else if(key==='startups'){defs=[['Startups',rows.length,'accent'],['Scaling',rows.filter(r=>r.stage==='Scaling').length,'green'],['Revenue',rows.filter(r=>r.stage==='Revenue').length,'gold']];}
+  else if(key==='ecosystem'){defs=[['Hubs',rows.length,'accent'],['CoEs',rows.filter(r=>r.eco_type==='CoE').length,'gold'],['Incubators',rows.filter(r=>r.eco_type==='Incubator/TBI').length,'green']];}
+  else if(key==='nri'){const c=rows.reduce((s,r)=>s+(+r.commit||0),0);defs=[['Members',rows.length,'accent'],['Commitments (₹Cr)',Math.round(c),'gold']];}
+  const se=document.getElementById('sub-stats');se.innerHTML=statCards(defs);bindEditableLabels(se);
+  renderTable('sub-table',key,{toolbar:false});
+  document.getElementById('sub-generic').classList.add('open');
+}
+function closeSubPage(id){document.getElementById(id).classList.remove('open');}
+
+/* ════════ MODAL helpers ════════ */
+function openModal(id){const m=document.getElementById(id);if(m)m.classList.add('open');}
+function closeModal(id){const m=document.getElementById(id);if(m)m.classList.remove('open');}
+/* ════════ AUTH ════════ */
+// The 8 seeded profiles (created in Supabase Auth + profiles table — see SQL).
+const SEED_PROFILES_HINT=[
+  ['varun@kdem.in','Admin · Varun'],['chetan@kdem.in','Editor · Chetan (VP)'],
+  ['sudheer@kdem.in','Editor · Sudheer (Mysuru)'],['kdem@kdem.in','Viewer · KDEM (test)']
+];
+document.getElementById('login-hint').innerHTML='<b>Profiles</b> are provisioned in Supabase. Default test password is set during setup. Contact Varun (Admin) for access.';
+
+async function doLogin(){
+  const email=v('login-email'),pass=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');err.classList.remove('show');
+  if(!email||!pass){err.textContent='Enter email and password';err.classList.add('show');return;}
+  document.getElementById('login-btn').textContent='Signing in…';
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  document.getElementById('login-btn').textContent='Sign In';
+  if(error){err.textContent=error.message;err.classList.add('show');return;}
+  await bootSession();
+}
+async function doLogout(){await sb.auth.signOut();location.reload();}
+
+async function bootSession(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user){showLogin();return;}
+  // load profile
+  let {data:prof}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(!prof){
+    // fallback minimal profile
+    prof={id:user.id,email:user.email,name:user.email.split('@')[0],role:'viewer',access:[],title:'',cluster:''};
+  }
+  ME={id:user.id,email:user.email,name:prof.name||user.email,title:prof.title||'',role:prof.role||'viewer',cluster:prof.cluster||'',access:prof.access||[]};
+  // editors with no explicit access get their... default: all verticals editable except admin-only? Per requirement: edit only respective verticals. Keep as stored.
+  showApp();
+  await initData();
+}
+function showLogin(){document.getElementById('login-screen').classList.remove('hidden');document.getElementById('app').style.display='none';}
+function showApp(){
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').style.display='';
+  document.getElementById('user-avatar').textContent=initials(ME.name);
+  document.getElementById('user-name').textContent=ME.name;
+  document.getElementById('user-role').textContent=ME.title||cap(ME.role);
+  const rp=document.getElementById('topbar-role');rp.textContent=ME.role;rp.className='role-pill role-'+ME.role;
+  if(ME.role==='admin'){document.getElementById('admin-nav-label').style.display='';document.getElementById('admin-nav-item').style.display='';}
+  applyEditMode();
+}
+
+/* ════════ ADMIN CONSOLE ════════ */
+let MEMBERS=[];
+async function renderAdmin(){
+  if(ME.role!=='admin'){document.getElementById('admin-members').innerHTML='<div class="empty-state">Admin only.</div>';return;}
+  const {data}=await sb.from('profiles').select('*').order('role');
+  MEMBERS=data||[];
+  document.getElementById('admin-members').innerHTML=MEMBERS.map(m=>`
+    <div class="admin-card">
+      <div class="avatar av-blue">${initials(m.name)}</div>
+      <div style="flex:1">
+        <div style="font-weight:600">${esc(m.name)} <span class="role-pill role-${m.role}">${m.role}</span></div>
+        <div style="font-size:12px;color:var(--text3)">${esc(m.email)}${m.title?' · '+esc(m.title):''}${m.cluster?' · '+clusterName(m.cluster):''}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Edit access: ${(m.access&&m.access.length)?m.access.map(a=>VERTICALS[a]?VERTICALS[a].name:a).join(', '):(m.role==='admin'?'All (admin)':'—')}</div>
+      </div>
+      <div class="row-actions">
+        <button class="icon-btn" title="Edit access" onclick="openMemberModal('${m.id}')">✎</button>
+        ${m.id!==ME.id?`<button class="icon-btn danger" title="Delete profile" onclick="deleteMember('${m.id}')">🗑</button>`:''}
+      </div>
+    </div>`).join('');
+}
+let MEMBER_CTX=null;
+function openMemberModal(id){
+  MEMBER_CTX=id||null;const m=id?MEMBERS.find(x=>x.id===id):null;
+  setV('mb-name',m?m.name:'');setV('mb-email',m?m.email:'');setV('mb-role',m?m.role:'editor');setV('mb-title',m?m.title:'');
+  document.getElementById('mb-cluster').innerHTML='<option value="">All / None</option>'+CLUSTER_KEYS.map(k=>`<option value="${k}">${clusterName(k)}</option>`).join('');
+  setV('mb-cluster',m?m.cluster:'');
+  const acc=m?(m.access||[]):[];
+  document.getElementById('mb-access').innerHTML=Object.entries(VERTICALS).map(([k,v])=>`<div class="access-chip ${acc.includes(k)?'on':''}" data-v="${k}" onclick="this.classList.toggle('on')">${v.icon} ${esc(v.name)}</div>`).join('');
+  document.getElementById('mb-pass-wrap').style.display=id?'none':'block';
+  openModal('modal-member');
+}
+async function saveMember(){
+  const access=[...document.querySelectorAll('#mb-access .access-chip.on')].map(c=>c.dataset.v);
+  const row={name:v('mb-name'),email:v('mb-email'),role:v('mb-role'),title:v('mb-title'),cluster:v('mb-cluster')||null,access};
+  if(!row.name||!row.email)return toast('Name & email required');
+  if(MEMBER_CTX){
+    const {error}=await sb.from('profiles').update(row).eq('id',MEMBER_CTX);
+    if(error)return toast('Update failed: '+error.message);
+    toast('Member updated');
+  } else {
+    // Creating a brand-new auth user requires the service key (server-side) and cannot be done
+    // securely from the browser with the anon key. We insert a profile row keyed by email;
+    // the actual auth user must be created in Supabase dashboard or via the SQL/Edge function provided.
+    const {error}=await sb.from('profiles').insert([{...row,pending:true}]);
+    if(error)return toast('Insert failed: '+error.message);
+    toast('Profile created. Create the Auth user in Supabase (see notes).');
+  }
+  closeModal('modal-member');renderAdmin();
+}
+async function deleteMember(id){
+  if(!confirm('Delete this profile? (Auth user must be removed in Supabase separately.)'))return;
+  await sb.from('profiles').delete().eq('id',id);renderAdmin();toast('Profile deleted');
+}
+
+/* ════════ INIT ════════ */
+async function initData(){
+  setupNav();fillClusterSelects();
+  await loadLabels();
+  // load all schema tables in parallel
+  await Promise.all(Object.keys(SCHEMAS).map(k=>loadTable(k)));
+  await Promise.all([loadTable2('events','events'),loadTable2('activities','activities'),loadTable2('clusterevents','clusterevents'),loadTable2('nrievents','nrievents'),loadTable2('cluster_event_items','cluster_event_items')]);
+  showSection('kdem');
+  bindEditableLabels(document);
+  subscribeRealtime();
+}
+function subscribeRealtime(){
+  const tables=[...Object.values(SCHEMAS).map(s=>s.table),'events','activities','clusterevents','nrievents','cluster_event_items','labels'];
+  tables.forEach(t=>{
+    sb.channel('rt-'+t).on('postgres_changes',{event:'*',schema:'public',table:t},async()=>{
+      const key=Object.keys(SCHEMAS).find(k=>SCHEMAS[k].table===t);
+      if(key)await loadTable(key);else await loadTable2(t,t);
+      if(t==='labels')await loadLabels();
+      refreshActiveSection();
+    }).subscribe();
+  });
+}
+
+document.addEventListener('DOMContentLoaded',async()=>{
+  // expose for inline handlers
+  Object.assign(window,{doLogin,doLogout,toggleNavGroup,showSection,openSubPage,closeSubPage,openModal,closeModal,
+    openRecordModal,saveRecord,openDetail,confirmDelete,deleteSelected,toggleSelect,toggleSelectAll,
+    importToTable,exportTableCSV,exportTableXLSX,handleCSVImport,exportCurrentTableCSV,
+    renderClusterDetail,switchPolicyTab,switchCommTab,switchSubTab,renderClusterOverview,
+    toggleCE,setCETab,openCEItemModal,saveCEItem,viewCEItem,delCEItem,importAgendaWord,
+    openEventModal,saveEvent,delEvent,openDetailEvent,openActivityModal,saveActivity,
+    openClusterEventAddModal,saveClusterEvent,delClusterEvent,openNRIEventModal,saveNRIEvent,delNRIEvent,
+    openMemberModal,saveMember,deleteMember,fsCmd,saveFactsheet,downloadFactsheetDocx,jumpVertical,SUB_STATE});
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)await bootSession();else showLogin();
+});
+</script>
+</body>
+</html>
