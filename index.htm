@@ -2396,10 +2396,20 @@ function applySidebarVisibility(){
   document.querySelectorAll('.nav-item[data-section]').forEach(ni=>ni.style.removeProperty('display'));
   // Re-apply access-based single-item override (kdem overview)
   if(kdemItem)kdemItem.style.display=ME.view_all?'':'none';
-  // Apply nav_hidden flags from Admin Console
-  document.querySelectorAll('.nav-item[data-section]').forEach(ni=>{
-    if(LABELS['nav_hidden::'+ni.dataset.section]==='true')ni.style.display='none';
-  });
+  // Super-admin always sees admin console regardless of nav_hidden flags
+  if(isSuper()){
+    const an=document.getElementById('admin-nav-item');
+    const al=document.getElementById('admin-nav-label');
+    if(an)an.style.display='';
+    if(al)al.style.display='';
+  }
+  // Apply nav_hidden flags — skipped for super-admin
+  // (so any toggle hides for everyone but the super-admin)
+  if(!isSuper()){
+    document.querySelectorAll('.nav-item[data-section]').forEach(ni=>{
+      if(LABELS['nav_hidden::'+ni.dataset.section]==='true')ni.style.display='none';
+    });
+  }
   if(firstVisible)firstVisible.classList.add('open');
 }
 
@@ -2448,6 +2458,7 @@ function renderAdminNav(){
     html+=`<div class="admin-group-label">${esc(vn)}</div>`;
     grp.querySelectorAll('.nav-item[data-section]').forEach(ni=>{
       const sec=ni.dataset.section,hidden=LABELS['nav_hidden::'+sec]==='true';
+      if(sec==='admin')return; // admin console is super-only, exclude from toggles
       html+=`<div class="admin-nav-row"><span>${esc(ni.textContent.trim())}</span><label class="toggle-sw"><input type="checkbox" ${hidden?'':'checked'} onchange="toggleNavItem('${sec}',this.checked)"><span class="toggle-track"></span></label></div>`;
     });
   });
