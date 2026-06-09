@@ -2392,7 +2392,11 @@ function applySidebarVisibility(){
   // Open the first visible group so the user lands somewhere sensible.
   const firstVisible=[...document.querySelectorAll('.nav-group[data-vertical]')].find(g=>g.style.display!=='none');
   document.querySelectorAll('.nav-group').forEach(g=>g.classList.remove('open'));
-  // Per-item hide from Admin Console sidebar toggle
+  // Reset all nav item inline styles so un-hiding also works
+  document.querySelectorAll('.nav-item[data-section]').forEach(ni=>ni.style.removeProperty('display'));
+  // Re-apply access-based single-item override (kdem overview)
+  if(kdemItem)kdemItem.style.display=ME.view_all?'':'none';
+  // Apply nav_hidden flags from Admin Console
   document.querySelectorAll('.nav-item[data-section]').forEach(ni=>{
     if(LABELS['nav_hidden::'+ni.dataset.section]==='true')ni.style.display='none';
   });
@@ -2453,8 +2457,7 @@ async function toggleNavItem(sec,visible){
   LABELS['nav_hidden::'+sec]=visible?'false':'true';
   const {error}=await sb.from('labels').upsert({key:'nav_hidden::'+sec,value:visible?'false':'true'},{onConflict:'key'});
   if(error)return toast('Save failed');
-  const ni=document.querySelector(`.nav-item[data-section="${sec}"]`);
-  if(ni)ni.style.display=visible?'':'none';
+  applySidebarVisibility();
   toast(visible?'Item shown':'Item hidden');
 }
 let MEMBER_CTX=null;
@@ -2600,6 +2603,7 @@ async function createNewPage(){
 async function initData(){
   setupNav();fillClusterSelects();
   await loadLabels();
+  applySidebarVisibility(); // re-apply now that nav_hidden labels are loaded
   // load all schema tables in parallel
   await Promise.all(Object.keys(SCHEMAS).map(k=>loadTable(k)));
   await loadDynamicSchemas(); // load any custom pages created via Admin Console
@@ -2620,7 +2624,7 @@ function subscribeRealtime(){
     sb.channel('rt-'+t).on('postgres_changes',{event:'*',schema:'public',table:t},async()=>{
       const key=Object.keys(SCHEMAS).find(k=>SCHEMAS[k].table===t);
       if(key)await loadTable(key);else await loadTable2(t,t);
-      if(t==='labels')await loadLabels();
+      if(t==='labels'){await loadLabels();applySidebarVisibility();}
       refreshActiveSection();
     }).subscribe();
   });
